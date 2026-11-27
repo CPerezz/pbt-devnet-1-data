@@ -3,13 +3,8 @@ __pycache__/
 *.tmp
 # pipeline run logs (data/raw/logs is data and is tracked)
 /logs/
-# The report (charts and HTML) is still being reworked; this repository publishes the data and the pipeline.
+# Generated report output; its builders (svgkit.py, charts_*.py, diagrams.py, build_report.py) are tracked on this branch.
 /charts/
-/charts_*.py
-/diagrams.py
-/svgkit.py
-/logos.json
-/build_report.py
 /pbt-devnet-1-report.html
 # raw evidence from the fork-day OOM investigation (profiles, live memory samples); not part of the dataset
 /data/raw/prom_hosts/
