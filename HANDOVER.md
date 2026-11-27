@@ -21,7 +21,7 @@ Read in this order: this file; `README.md` (every file, column and view of the d
 
 | What | Where | State on 2026-11-27 |
 |---|---|---|
-| Dataset: raw pulls, derived tables, SQL views, the pipeline that built them | `CPerezz/pbt-devnet-1-data` (private), `main` @ `a30fae9` | final; data window 2026-10-22 08:00 → 10-30 22:00 UTC |
+| Dataset: raw pulls, derived tables, SQL views, the pipeline that built them | `CPerezz/pbt-devnet-1-data` (public since its creation on 2026-10-28), `main` @ `a30fae9` | final; data window 2026-10-22 08:00 → 10-30 22:00 UTC |
 | This handover: report builders, the article's figure script, the X thread draft, decision records | the same repository, branch `handover` | this file |
 | Article | `CPerezz/articles`, PR #1, branch `pbt-devnet-1-migration` @ `2766afd` | open; not merged, not posted |
 | Devnets page | `CPerezz/pbt-website`, PR #8, branch `feat/devnets-pbt-devnet-1` @ `f515e3e` | open, mergeable; not deployed |
@@ -59,8 +59,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 You need Python ≥ 3.11 (built on 3.14 with duckdb 2.0, pyarrow 26, pandas 3.1) and `rsvg-convert` (librsvg) for the
-PNGs. `panda` is needed only to fetch data again (section 3). You need read access to the private dataset repository
-(Carlos adds you). For the two public repositories, a fork is enough.
+PNGs. `panda` is needed only to fetch data again (section 3). All three repositories are public, so cloning needs no
+access. To push to the dataset repository, accept Carlos's collaborator invitation; for the other two, a fork is enough.
 
 Then prove that the chain reproduces what the pull requests show:
 
@@ -326,8 +326,8 @@ and it was fixed during the devnet.
 
 - Both pull requests are open and wait for Carlos's review. Merging deploys: GitHub Pages serves `main` of both sites.
   Nothing has been posted to ethresear.ch or X.
-- The dataset repository is private. Making it public, and linking it from the article or the page, is Carlos's
-  decision. Before it goes public, remove branch `handover` or move what should stay out of it.
+- The dataset repository is public, branch `handover` included. Linking it from the article or the page is Carlos's
+  decision; today neither does.
 - Open questions in the data: why erigon's binary domain stops and does not resume on restart; how erigon-1's
   `hex+bin` datadir was built; what Nethermind's `nethermind_bal_catch_up_blocks` metric means.
 
