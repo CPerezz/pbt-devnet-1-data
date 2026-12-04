@@ -122,8 +122,8 @@ def workload_diagram(data: dict, output: Path) -> None:
     live = rows[("devnet", "live, before load")]
     xen = rows[("devnet", "live, XEN load")]
 
-    fig, ax = plt.subplots(figsize=(14.2, 7.6))
-    ax.set(xlim=(0, 14.2), ylim=(0, 7.6))
+    fig, ax = plt.subplots(figsize=(14.2, 6.6))
+    ax.set(xlim=(0, 14.2), ylim=(1.05, 7.6))
     ax.axis("off")
     ax.text(.35, 7.25, "2  |  Live chain workload", fontsize=18, weight="bold")
     ax.text(.35, 6.83,
@@ -170,9 +170,6 @@ def workload_diagram(data: dict, output: Path) -> None:
     summary_panel(5.01, "Average mainnet load", live, "#E5F2FA", CLIENT_COLORS["geth"], "12-second slots from 22 Oct")
     summary_panel(9.67, "XEN load", xen, "#FCEBD9", "#B76B13", "Load started 26 Oct, 11:09 UTC")
 
-    ax.text(.35, .57,
-            "A similar gas total can produce very different tree-update work. Synthetic replay and XEN are stress workloads.",
-            fontsize=9.5, color="#5B6570")
     _save(fig, output, "02-workload-summary")
 
 
@@ -212,8 +209,7 @@ def conversion_times(data: dict, output: Path) -> None:
                        Patch(facecolor="#C8CDD2", label="BAL replay")],
               loc="lower left", bbox_to_anchor=(0, 1.01), frameon=False, fontsize=9.5)
     fig.suptitle("3  |  A newer anchor can save more replay time than a faster import", fontsize=16, weight="bold", x=.03, ha="left", y=.99)
-    fig.text(.03, .025, "The axis starts at zero. Waiting, snapshot production and transfer are excluded.", fontsize=10)
-    fig.subplots_adjust(top=.82, bottom=.17, left=.29, right=.96)
+    fig.subplots_adjust(top=.82, bottom=.11, left=.29, right=.96)
     _save(fig, output, "03-conversion-times")
 
 
@@ -223,63 +219,94 @@ PHASE_SHORT = {"MPT only": "MPT", "Build": "Build", "BAL replay": "Replay", "Dua
 
 def validation_times(data: dict, output: Path) -> None:
     frame = pd.DataFrame(data.get("latency_plot", data["latency"]))
-    frame = frame[frame["phase"].isin(PHASE_ORDER)]
-    # One full-width panel per node keeps build IDs and exact sample counts
-    # readable when the forum scales the image to about 650 pixels wide.
-    fig, axes = plt.subplots(9, 1, figsize=(11, 28), sharey=True)
-    build_note = []
-    for ax, host in zip(axes.flat, HOSTS):
-        sub = frame[(frame["host"] == host) & (frame["n"] > 0)].copy()
-        pairs = sorted(set(zip(sub["phase"], sub["workload"])), key=lambda p: (PHASE_ORDER.index(p[0]), p[1] == "XEN load"))
-        xmap = {pair: i for i, pair in enumerate(pairs)}
-        all_rows = sub[sub["subset"] == "all"]
-        labels = []
-        for pair in pairs:
-            m = all_rows[(all_rows["phase"] == pair[0]) & (all_rows["workload"] == pair[1])]
-            build = str(m.iloc[0].get("build", "")) if len(m) else ""
-            # Build IDs are given in plot labels to make changing binaries visible.
-            import re
-            hashes = re.findall(r"(?:0x)?([0-9a-f]{7,40})(?:\b|$)", build)
-            short = hashes[-1][:7] if hashes else (build[:9] if build and build != "None" else "?")
-            build_note.append((host, pair, short))
-            count_all = int(m.iloc[0]["n"]) if len(m) else 0
-            q = sub[(sub["phase"] == pair[0]) & (sub["workload"] == pair[1]) & (sub["subset"] == "large")]
-            count_large = int(q.iloc[0]["n"]) if len(q) else 0
-            labels.append(f"{PHASE_SHORT[pair[0]]}\n{'XEN' if pair[1] == 'XEN load' else 'pre-XEN'}\n{short}\n{count_all:,}\n{count_large:,}")
-        for subset, offset, fill in (("all", -.12, True), ("large", .12, False)):
-            points = sub[sub["subset"] == subset].copy()
-            if points.empty:
-                continue
-            points["x"] = [xmap[(r.phase, r.workload)] + offset for r in points.itertuples()]
-            color = _color(host)
-            ax.vlines(points["x"], points["median_ms"], points["p95_ms"], color=color, linewidth=1.7, alpha=1 if fill else .6)
-            # Seaborn supplies statistical-summary markers. No line connects phases.
-            sns.scatterplot(data=points, x="x", y="median_ms", color=color if fill else "white", edgecolor=color,
-                            marker="o", s=65, linewidth=1.5, legend=False, zorder=4, ax=ax)
-            sns.scatterplot(data=points, x="x", y="p95_ms", color=color if fill else "white", edgecolor=color,
-                            marker="^", s=75, linewidth=1.5, legend=False, zorder=4, ax=ax)
-        ax.set_title(host, color=_color(host), loc="left", fontsize=15, pad=7)
-        ax.set_yscale("log")
-        ax.set_xticks(range(len(pairs)), labels, fontsize=12)
-        ax.tick_params(axis="y", labelsize=13)
-        ax.set_xlim(-.5, max(len(pairs) - .5, .5))
-        ax.set_xlabel("")
-        ax.set_ylabel("VALID time\n(ms)", fontsize=13)
-        ax.grid(axis="x", visible=False)
-        ax.grid(axis="y", which="minor", alpha=.10)
-    handles = [Line2D([], [], marker="o", linestyle="", color="#46515D", label="Median"),
-               Line2D([], [], marker="^", linestyle="", color="#46515D", label="p95"),
-               Line2D([], [], marker="o", linestyle="", markerfacecolor="#46515D", color="#46515D", label="All VALID blocks"),
-               Line2D([], [], marker="o", linestyle="", markerfacecolor="white", color="#46515D", label="VALID, ≥50 Mgas")]
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.10, .974), ncol=2, frameon=False, fontsize=13)
-    fig.suptitle("4  |  Live validation during migration", fontsize=19, weight="bold", x=.10, ha="left", y=.995)
-    fig.text(.10, .010, "Logarithmic y-axis. Labels: phase, workload, build, then VALID counts\n"
-             "for all blocks and ≥50 Mgas blocks (last two rows). Non-VALID replies excluded.\n"
-             "Each phase and workload uses the build with the most first responses.\n"
-             "The same build is used for both subsets. Phases are not a continuous series.\n"
-             "Engine API time differs from propagation. Workload and build differences\n"
-             "prevent a causal estimate of dual-tree overhead.", fontsize=12.5, linespacing=1.35)
-    fig.subplots_adjust(left=.12, right=.985, top=.925, bottom=.12, hspace=1.25)
+    frame = frame[(frame["subset"] == "large") & (frame["n"] > 0)].copy()
+
+    preparation = pd.DataFrame(data["run_latency"])
+    preparation = preparation[(preparation["phase"] == "core") &
+                              (preparation["subset"] == "large") &
+                              (preparation["n"] > 0)]
+    rows = []
+    for host in HOSTS:
+        host_frame = frame[frame["host"] == host]
+        for r in preparation[preparation["host"] == host].itertuples():
+            rows.append({"host": host, "kind": "prepare",
+                         "label": "Self-conv." if r.method == "self" else "Import",
+                         "median_ms": r.median_ms, "p95_ms": r.p95_ms})
+        for workload, label, kind in (("Before XEN", "mainnet load", "mainnet"),
+                                      ("XEN load", "XEN stress", "xen")):
+            match = host_frame[(host_frame["phase"] == "Dual tree") &
+                               (host_frame["workload"] == workload)]
+            if not match.empty:
+                r = match.iloc[0]
+                rows.append({"host": host, "kind": kind, "label": label,
+                             "median_ms": r["median_ms"], "p95_ms": r["p95_ms"]})
+
+    cap_by_host = {r["host"]: r.get("cap_gib") for r in data["runs"] if r.get("cap_gib")}
+    positions = {}
+    y = 0.0
+    for host in HOSTS:
+        host_rows = [r for r in rows if r["host"] == host]
+        for row in host_rows:
+            row["y"] = y
+            y += 1.0
+        if host_rows:
+            positions[host] = (host_rows[0]["y"], host_rows[-1]["y"])
+            y += .72
+
+    ceiling = max(600, int(math.ceil(max(r["p95_ms"] for r in rows) / 100) * 100))
+    fig, ax = plt.subplots(figsize=(14.5, 11.2))
+    bar_h = .55
+    for r in rows:
+        color = _color(r["host"])
+        if r["kind"] == "prepare":
+            face, hatch = "white", None
+        elif r["kind"] == "mainnet":
+            face, hatch = _light(color, .68), "///"
+        else:
+            face, hatch = color, None
+        ax.barh(r["y"], r["median_ms"], height=bar_h, color=face, edgecolor=color,
+                linewidth=1.5, hatch=hatch, zorder=3)
+        ax.hlines(r["y"], r["median_ms"], r["p95_ms"], color=color, linewidth=1.8, zorder=4)
+        ax.vlines(r["p95_ms"], r["y"] - .19, r["y"] + .19, color=color, linewidth=1.8, zorder=4)
+        ax.text(-.025, r["y"], r["label"], transform=ax.get_yaxis_transform(),
+                ha="right", va="center", fontsize=10.5, color="#30343B")
+        ax.text(1.035, r["y"], f"{r['median_ms']:.0f}  /  {r['p95_ms']:.0f} ms",
+                transform=ax.get_yaxis_transform(), ha="left", va="center",
+                fontsize=10.5, color=color, weight="bold")
+
+    for host, (first_y, last_y) in positions.items():
+        color = _color(host)
+        ax.text(-.43, first_y, host, transform=ax.get_yaxis_transform(),
+                ha="left", va="center", fontsize=12.5, color=color, weight="bold")
+        ax.text(-.43, first_y + .62, f"{int(cap_by_host[host])} GiB",
+                transform=ax.get_yaxis_transform(), ha="left", va="center",
+                fontsize=9.5, color="#65717E")
+
+    ax.set_xlim(0, ceiling)
+    ax.set_ylim(-.8, y - .25)
+    ax.invert_yaxis()
+    ax.set_yticks([])
+    ax.set_xlabel("")
+    ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(100))
+    ax.grid(axis="x", linestyle=(0, (2, 4)), alpha=.38)
+    ax.grid(axis="y", visible=False)
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_color("#AEB5BD")
+    ax.tick_params(axis="x", colors="#5B6570", labelsize=10.5)
+    ax.text(1.035, 1.012, "median  /  95th pct.", transform=ax.transAxes,
+            ha="left", va="bottom", fontsize=10.5, color="#5B6570")
+
+    handles = [Patch(facecolor="white", edgecolor="#5B6570", linewidth=1.4, label="Conversion build"),
+               Patch(facecolor="#DCE3E9", edgecolor="#5B6570", hatch="///", label="Dual tree · mainnet load"),
+               Patch(facecolor="#5B6570", edgecolor="#5B6570", label="Dual tree · XEN stress"),
+               Line2D([], [], color="#5B6570", marker="|", markersize=10, label="Median to p95")]
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(.305, .025),
+               ncol=2, frameon=False, fontsize=10)
+    fig.suptitle("4  |  Live block processing through conversion and dual-tree operation",
+                 fontsize=18, weight="bold", x=.03, ha="left", y=.985)
+    fig.text(.31, .915, "Processing time for successful blocks ≥50 Mgas · milliseconds",
+             fontsize=11, color="#5B6570")
+    fig.subplots_adjust(left=.31, right=.80, top=.90, bottom=.08)
     _save(fig, output, "04-validation-times")
 
 
@@ -316,24 +343,23 @@ def resource_series(data: dict, output: Path) -> None:
                                if k in frame for v in frame[k] if _finite(v)] + [32])
     memory_ceiling = max(34, math.ceil(observed_memory_max / 16) * 16 + 2)
     fig = plt.figure(figsize=(11, 25.5))
-    outer = fig.add_gridspec(9, 2, left=.09, right=.985, top=.915, bottom=.09, hspace=.64, wspace=.27)
+    outer = fig.add_gridspec(9, 2, left=.09, right=.985, top=.915, bottom=.045, hspace=.64, wspace=.27)
     for i, host in enumerate(HOSTS):
         cpu = fig.add_subplot(outer[i, 0])
         mem = fig.add_subplot(outer[i, 1], sharex=cpu)
         sub = frame[frame["host"] == host].sort_values("t")
-        _series_line(cpu, sub, "host_cpu_busy", color="#8B929B", linewidth=.9)
         _series_line(cpu, sub, "cpu_cores", color=_color(host), linewidth=1.15)
         cpu.axhline(8, color="#30343B", linestyle=":", linewidth=.8)
         _series_line(mem, sub, "mem_usage_gib", color=_color(host), linewidth=1.15)
-        _series_line(mem, sub, "mem_rss_gib", color="#525B66", linestyle="--", linewidth=.9)
         _series_line(mem, sub, "mem_limit_gib", color="#30343B", linestyle=":", linewidth=.8, drawstyle="steps-post")
-        cpu.set(title=f"{host} · CPU", ylabel="Cores", ylim=(0, 16.5), xlabel="")
+        cpu.set(title=f"{host} · CPU", ylabel="Cores", ylim=(0, 8.5), xlabel="")
         cpu.title.set_color(_color(host))
         cpu.title.set_horizontalalignment("left")
         cpu.title.set_x(0)
         cpu.title.set_fontsize(14)
-        cpu.set_yticks([0, 8, 16])
+        cpu.set_yticks([0, 2, 4, 6, 8])
         mem.set(title="Memory", ylabel="GiB", ylim=(0, memory_ceiling), xlabel="")
+        mem.title.set_color(_color(host))
         mem.title.set_fontsize(14)
         mem.title.set_horizontalalignment("left")
         mem.title.set_x(0)
@@ -350,20 +376,13 @@ def resource_series(data: dict, output: Path) -> None:
         if failures:
             when = pd.to_datetime([r["ts"] for r in failures], utc=True, format="ISO8601")
             mem.plot(when, np.full(len(when), memory_ceiling - 1), "|", color="#B92828", markersize=6, markeredgewidth=.9)
-    handles = [Line2D([], [], color="#0072B2", label="EL CPU / cgroup usage"),
-               Line2D([], [], color="#8B929B", label="Host busy cores"),
-               Line2D([], [], color="#525B66", linestyle="--", label="EL RSS"),
-               Line2D([], [], color="#30343B", linestyle=":", label="EL CPU quota / memory cap"),
+    handles = [Line2D([], [], color="#5B6570", label="EL CPU / memory use"),
+               Line2D([], [], color="#30343B", linestyle=":", label="EL CPU quota / memory limit"),
                Patch(facecolor="#C9DEEB", label="Build (darker) / replay (lighter)"),
                Line2D([], [], color="#B92828", linestyle="--", label="Activation"),
                Line2D([], [], color="#B92828", marker="|", linestyle="", label="Recorded incident")]
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.075, .974), ncol=2, frameon=False, fontsize=12)
     fig.suptitle("5  |  Resources and incidents during the rehearsal", fontsize=18, weight="bold", x=.075, ha="left", y=.995)
-    fig.text(.075, .010, "UTC. CPU uses 10-minute means. Memory uses 10-minute peaks. Gaps stay visible.\n"
-             "All hosts have 16 vCPU. Initial EL limits: 8 cores and 16/32 GiB.\n"
-             "Dynamic cap traces include later changes. Cgroup usage includes more than RSS.\n"
-             "Red ticks mark OOM, JVM, crash or shadow-stop events. See incident records.\n"
-             "Grey vertical line: XEN onset. Erigon’s initial construction is undocumented.", fontsize=12, linespacing=1.4)
     _save(fig, output, "05-resources")
 
 
@@ -414,10 +433,7 @@ def disk_space(data: dict, output: Path) -> None:
                        Patch(facecolor="#C8CDD2", label="Additional size at measured run peak")],
               loc="lower left", bbox_to_anchor=(0, 1.03), frameon=False, fontsize=9.5)
     fig.suptitle("6  |  Disk requirements extend beyond the converted tree", fontsize=16, weight="bold", x=.025, ha="left", y=.99)
-    fig.text(.025, .025, "Run window: conversion start through recorded catch-up. Labels are measured peak (increase over pre-run baseline), rounded to GiB.\n"
-             "Input and datadir peaks can occur at different times. Datadir updates are about 30 minutes apart. Brief peaks may be missed.\n"
-             "These are observed used bytes, not a provisioning minimum. Post-fork cleanup is reported separately.", fontsize=10, linespacing=1.45)
-    fig.subplots_adjust(left=.225, right=.98, bottom=.18, top=.81)
+    fig.subplots_adjust(left=.225, right=.98, bottom=.10, top=.81)
     _save(fig, output, "06-disk-space")
 
 

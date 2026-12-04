@@ -72,79 +72,45 @@ Some completed runs followed unsuccessful attempts. Nethermind resumed replay af
 
 ## Live block processing during migration
 
-We compare block-processing times before conversion, during build work and replay, and after PBT caught up. This shows how validation behaved during preparation. We split dual-tree operation at XEN onset, since the workload changed, and show activation and recovery separately.
+Another important question is whether the chain can keep producing blocks and nodes can validate them throughout the migration. To answer this, we measured how long the EL took to return `VALID` to the consensus client for successful `engine_newPayload` responses.
 
-We measure the duration of successful `engine_newPayload` responses. In other words, this is how long the EL took to return `VALID` to the consensus client. It does not include the full propagation and attestation path. A fast `SYNCING` response is excluded because it does not show that the block was validated.
+The plot below shows the median and 95th percentile for blocks using at least 50 Mgas.
 
-The plot below shows the median and 95th percentile for each node and phase. Filled markers include all successful blocks. Hollow markers include only blocks using at least 50 Mgas. For each phase and workload, we show the build with the most first-response observations. We use it for both gas subsets.
+![Successful payload processing by node, conversion route and workload](figures/04-validation-times.png)
 
-![Successful payload processing by node, phase and workload](figures/04-validation-times.png)
+The chain kept producing blocks and nodes kept validating them while building PBT and maintaining both trees, including under the heavier XEN load. Across all plotted nodes and phases, both median and p95 processing times remained below one second.
 
-We can see that nodes continued processing live blocks while preparing PBT. During Geth-1’s import build, the median response took **121 ms** and the 95th percentile took **234 ms**, across 614 successful payloads. Restricting the sample to blocks of at least 50 Mgas raises those values to 128 and 242 ms, across 496 payloads. Nethermind-2’s import build had 942 successful payloads, with a median of 35 ms and a 95th percentile of 64 ms.
+Under the average mainnet load, dual-tree processing was generally comparable to—and often faster than—the conversion phase. XEN increased processing times on every node relative to the average-load dual-tree period, but p95 remained below 600 ms. Because builds, workloads and conversion routes differed, these trends do not isolate the overhead of maintaining two trees.
 
-After catch-up, the 95th percentile for large blocks under XEN ranged from **77 to 579 ms** across nodes. Geth-1’s import build processed 646 Mgas/s. We calculate this as total gas divided by successful response time. This excludes idle time between blocks, so it does not measure sustainable chain capacity.
-
-The [supporting table](README.md#payload-processing-results) gives the per-node medians, tail timings, sample counts, builds and throughput for these intervals.
-
-The large-block comparison matters because near-empty blocks can lower the overall median. However, filtering on gas still does not match the number of state accesses. Some MPT-only samples are also brief or use earlier builds. These measurements describe processing during migration. They do not isolate the overhead of maintaining two trees.
-
-Successful timings also leave out periods when a node stopped validating. Across all raw calls, including retries and other branches, there were 32,983 `SYNCING`, 27 `ACCEPTED`, 392 `INVALID` and 2,032 `ERROR` responses. We consider the failures and gaps in successful processing alongside the activation results below.
+Detailed results are available in the [supporting table](README.md#payload-processing-results).
 
 ## CPU and memory use
 
-The following plot places resource use on the full migration timeline, including activation. CPU is shown in core equivalents, with EL use separate from host activity. For memory, the solid line shows total cgroup usage. The dashed line is RSS, and the dotted line follows the container limit. The display uses ten-minute mean CPU and peak memory values. Gaps remain visible.
+How about resources? The following plot shows CPU and memory use across the migration and activation. CPU is measured in core equivalents, while memory is the total counted against the container limit.
 
 ![Execution CPU and memory with phase boundaries and incidents](figures/05-resources.png)
 
-Across the main completed runs, mean EL CPU use over conversion and catch-up ranged from **2.05 to 3.85 cores**. Usage varied by phase. Geth-1, for example, averaged 3.30 cores during leaves/build, 4.68 during its second check, and 1.51 during replay. It averaged 0.32 cores during dual-tree processing under XEN on the later build. Host activity also includes Lighthouse and tooling, which helps explain the difference between the two CPU lines.
+CPU was not the main constraint during conversion and catch-up. Nodes used **2.05–3.85 cores on average** out of their eight-core allowance. Demand varied by phase and generally fell once conversion and replay completed.
 
-The table summarizes the full conversion windows. Coverage indicates how much of the available host sampling grid also has EL CPU or memory data.
+Memory was tighter. Several runs reached their container limit, and Nethermind-1 recorded host OOM-kill increments while operating under a 16 GiB cap. This was later fixed with a client release.
 
-| Run | EL cores mean/p95 | Host cores mean/p95 | RSS p95/peak GiB | Usage peak GiB | CPU/memory coverage |
-| --- | --- | --- | --- | --- | --- |
-| besu-1/import | 3.45/7.42 | 4.03/7.15 | 8.89/9.95 | 16.00 | 99.9%/100.0% |
-| besu-1/self | 3.85/8.15 | 4.37/8.69 | 10.89/11.47 | 16.00 | 100.0%/100.0% |
-| besu-2/import | 3.20/6.35 | 3.91/6.71 | 21.23/30.49 | 32.00 | 100.0%/100.0% |
-| geth-1/import | 2.35/5.79 | 3.40/6.22 | 10.74/11.37 | 16.00 | 86.9%/87.1% |
-| geth-2/import | 2.94/7.03 | 4.11/6.43 | 10.39/11.08 | 32.00 | 73.8%/74.0% |
-| geth-3/self | 3.78/7.44 | 4.96/6.66 | 8.32/8.52 | 16.00 | 41.2%/41.5% |
-| nethermind-1/import | 2.85/6.25 | 4.26/6.09 | 15.43/15.76 | 16.00 | 80.8%/86.7% |
-| nethermind-1/self | 2.05/3.75 | 2.85/3.85 | 13.86/14.93 | 16.00 | 81.3%/81.4% |
-| nethermind-2/import | 2.57/5.41 | 3.75/5.49 | 28.37/29.36 | 32.00 | 75.2%/75.4% |
-
-Memory use was closer to the assigned limits. Nethermind-1’s import reached **15.76 GiB RSS** under its 16 GiB cap and had 28 host OOM-kill increments during the run. Several other runs reached their cgroup allowance even with lower RSS. This is why RSS alone gives an incomplete picture of memory headroom: total usage also includes other charged memory, such as file cache. Java heap errors are a separate failure, and host OOM counters alone do not identify which process was killed.
-
-The measurements have uneven coverage. For example, Geth-3 has memory data for only 41.5% of its conversion window. Its measured peak may miss earlier usage. Short CPU counter-derived rates also sometimes exceed the configured quota. Their cause is unresolved. The table reports the measured interval statistics rather than adjusting those values to the quota.
+The Geth traces change after activation. All three nodes suffered OOM kills under their initial 16 or 32 GiB limits. During recovery, we deployed a new Geth builds and raised the memory limit to 64 GiB. This is why the plotted caps and memory use rise above the initial limits. We discuss the incident further below.
 
 ## Additional disk space during PBT conversion
 
-A node needs room for the existing state, the new tree, and any intermediate files. We take the last available data directory size before a run. We compare it with the largest size observed through catch-up. The plot below shows this baseline and increase, with conversion inputs on a separate axis.
+Nodes need additional room for the new tree and any intermediate files. We take the last available data directory size before a run and compare it with the largest size observed during the migration. The plot below shows this baseline and increase, with conversion inputs on a separate axis.
 
 ![Datadir baseline and additional peak space through PBT conversion](figures/06-disk-space.png)
 
-The measured increase ranged from **196 to 684 GiB** across the main runs. Geth-3’s self-conversion added 405 GiB, while Nethermind-2’s import added 684 GiB. Import input mounts held about 163 GiB. Some later self-conversions retained these files. Some baselines also included a previous PBT. Their increases do not describe a fresh MPT-to-dual-tree database.
+The datadir grew by **196–684 GiB** across the main runs. Snapshot imports also used about **163 GiB** of separate input storage. The main takeaway is that operators need several hundred GiB of headroom beyond the existing datadir for the migration.
 
-These are sampled peaks: datadir sizes update roughly every 30 minutes and can miss shorter spikes. They include replay and background database work, as well as PBT building. Physical IO measurements also cover the host’s `vda` device. For example, Geth-1’s write-nodes interval averaged 372 MiB/s of writes and 2,354 IOPS. Mean host IO waiting pressure was 19%.
-
-Disk use fell after activation for some nodes. Geth-1’s last pre-fork datadir was 1,572 GiB, compared with a post-fork minimum of 1,196 GiB. That reduction includes activity over the later interval rather than an instantaneous cleanup measurement. It comes after activation, so it does not reduce the space needed to prepare the tree and reach activation.
+These values are observed peaks, not minimum hardware requirements. Some runs already contained a previous PBT or retained input files, and the roughly 30-minute sampling interval may miss brief spikes.
 
 ## Root agreement, activation and recovery
 
 Alongside performance, we compared PBT roots at shared block hashes. Across historical replay and live blocks, **1,478 comparison samples covering 1,128 distinct heights had no divergent roots**. Each sample included between two and nine nodes. Participation varied, and monitoring gaps prevent extending this result to every client at every block.
 
-All nine nodes returned `VALID` for the first PBT payload at 09:00 UTC on 29 October. The two 16 GiB Geth nodes then suffered OOM kills within roughly four minutes, followed later by the 32 GiB node. Recovery used changed builds and, eventually, measured 64 GiB limits on all three. Each Besu and Nethermind node processed 7,278 successful post-fork payloads, compared with 994 for Geth-2.
-
-Geth-2’s gap between successful responses began on 29 October at 10:12:12 UTC. It ended on 30 October at 11:46:48 UTC. The gap lasted **25 hours and 35 minutes**. This measures the gap in successful responses, rather than exact process downtime. The [incident report](https://github.com/ethpandaops/glamsterdam-devnets/blob/ffa525d66772c9e80dfa44b664a7d29da9d828b3/md/pbt-1-activation-incident-2026-10-29.md) describes the Geth startup and Erigon commitment-step recovery problems.
-
-The first post-fork epoch finalized at 09:12:47 UTC. Later, checkpoint advancement had a gap of **57.6 minutes**, from 12:11:59 to 13:09:35 UTC. Thus, agreement on the first PBT payload was only the start of the activation test. Continued validation and recovery after restart need to work as well.
-
-## Discussion and next steps
-
-The main result is that a node can prepare PBT and catch up while continuing to validate a running chain. In these runs, the time required was measured in hours. However, starting earlier from an older snapshot can create a substantial replay backlog. Comparing import speeds alone misses that part of the migration.
-
-The resource results also show why the full transition matters. Completing preparation within a memory limit does not tell us whether activation and restart will fit within the same limit. The Geth failures make this a concrete requirement for further testing. Similarly, operators need to account for the peak datadir and input files before relying on later cleanup to release space.
-
-The next comparison should hold builds and workloads fixed. Both routes should use matched anchors. Each resource limit should remain in place through activation and restart. We should also test interruptions during verification and replay, along with missing BALs. Other tests should cover reorgs across activation and recovery after MPT cleanup. Continuous collection of shared-hash roots would improve coverage of the periods missed by the monitor.
+All nine nodes returned `VALID` for the first PBT payload at 09:00 UTC on 29 October. The two 16 GiB Geth nodes then suffered OOM kills within roughly four minutes, followed later by the 32 GiB node. Recovery used changed builds and, eventually, measured 64 GiB limits on all three. Each Besu and Nethermind node processed 7,278 successful post-fork payloads, compared with 994 for Geth-2. The [incident report](https://github.com/ethpandaops/glamsterdam-devnets/blob/ffa525d66772c9e80dfa44b664a7d29da9d828b3/md/pbt-1-activation-incident-2026-10-29.md) describes the Geth startup and Erigon commitment-step recovery problems.
 
 ## Assumptions and limitations
 
@@ -154,4 +120,4 @@ The next comparison should hold builds and workloads fixed. Both routes should u
 
 ## Reproducing the analysis
 
-The chain ended at block 24,558,379 on 30 October at 14:11:48 UTC, with telemetry continuing later. The analysis follows a connected execution chain and takes the first successful response per node and block hash. The [code and methodology](README.md) document selection, coverage and phase boundaries. They also explain differences from the earlier website report. The code regenerates all six figures and comparison tables from the archive.
+The chain ended at block 24,558,379 on 30 October at 14:11:48 UTC, with telemetry continuing later. The analysis follows a connected execution chain and takes the first successful response per node and block hash. The [code and methodology](README.md) document selection, coverage and phase boundaries. The code regenerates all six figures and comparison tables from the archive.

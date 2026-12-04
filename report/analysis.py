@@ -323,18 +323,21 @@ def analyze(repo_root: Path | None = None):
     result["latency"] = _latency(con)
     result["migration_latency"] = _migration_latency(con)
     result["run_latency"] = _records(con, """WITH windows AS (
-        SELECT run_id,host,start AS t0,complete AS t1,'core' AS phase FROM runs
+        SELECT run_id,host,method,start AS t0,complete AS t1,'core' AS phase FROM runs
             WHERE status='valid' AND method IN ('import','self')
-        UNION ALL SELECT run_id,host,complete,synced,'replay' FROM runs
-            WHERE status='valid' AND method IN ('import','self'))
-        SELECT w.run_id,w.host,w.phase,count(b.np_ms) AS n,
-            quantile_cont(b.np_ms,.5) AS median_ms,quantile_cont(b.np_ms,.95) AS p95_ms,
-            quantile_cont(b.np_ms,.99) AS p99_ms,
-            sum(b.gas_used)/1e6/nullif(sum(b.np_ms)/1000,0) AS mgas_per_s,
-            avg(b.gas_used)/1e6 AS mgas_mean,
-            count(*) FILTER(WHERE b.gas_used>=50000000) AS large_n
-        FROM windows w LEFT JOIN valid_responses b ON b.host=w.host AND b.t>=w.t0 AND b.t<w.t1
-        GROUP BY w.run_id,w.host,w.phase ORDER BY w.run_id,w.phase""")
+        UNION ALL SELECT run_id,host,method,complete,synced,'replay' FROM runs
+            WHERE status='valid' AND method IN ('import','self')), selected AS (
+        SELECT w.*,b.* EXCLUDE(host) FROM windows w LEFT JOIN valid_responses b
+            ON b.host=w.host AND b.t>=w.t0 AND b.t<w.t1), expanded AS (
+        SELECT *,'all' AS subset FROM selected
+        UNION ALL SELECT *,'large' AS subset FROM selected WHERE gas_used>=50000000)
+        SELECT run_id,host,method,phase,subset,count(np_ms) AS n,
+            quantile_cont(np_ms,.5) AS median_ms,quantile_cont(np_ms,.95) AS p95_ms,
+            quantile_cont(np_ms,.99) AS p99_ms,
+            sum(gas_used)/1e6/nullif(sum(np_ms)/1000,0) AS mgas_per_s,
+            avg(gas_used)/1e6 AS mgas_mean
+        FROM expanded GROUP BY run_id,host,method,phase,subset
+        ORDER BY run_id,phase,subset""")
     result["raw_status_totals"] = _records(con, """SELECT s.host,s.phase,s.workload,n.meta_execution_version AS build,
         n.status,count(*) AS calls FROM raw_np n JOIN selected_chain c ON n.block_hash=c.hash
         JOIN report_intervals s ON split_part(n.meta_client_name,'lighthouse-',2)=s.host
