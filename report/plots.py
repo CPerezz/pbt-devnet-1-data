@@ -145,7 +145,7 @@ def workload_diagram(data: dict, output: Path) -> None:
                                facecolor=face, edgecolor="none")
         ax.add_patch(patch)
         ax.text(x + w/2, 5.99, label, ha="center", va="center", fontsize=10.5,
-                color=text_color, weight="bold", linespacing=1.25)
+                color=text_color, weight="normal", linespacing=1.25)
     ax.text(13.75, 5.42, "schematic, not to scale", ha="right", va="top",
             fontsize=8.5, color="#737A84")
 
@@ -154,14 +154,14 @@ def workload_diagram(data: dict, output: Path) -> None:
                                boxstyle="round,pad=0.06,rounding_size=0.12",
                                facecolor=face, edgecolor=edge, linewidth=1.25)
         ax.add_patch(panel)
-        ax.text(x + .25, 4.54, title, fontsize=13, weight="bold", color="#20242B", va="top")
+        ax.text(x + .25, 4.54, title, fontsize=13, weight="normal", color="#20242B", va="top")
         ax.text(x + .25, 4.13, block_label, fontsize=9.5, color="#5B6570", va="top")
-        ax.text(x + .25, 3.40, f"{row['mgas']:.1f}", fontsize=25, weight="bold", color=edge, va="center")
+        ax.text(x + .25, 3.40, f"{row['mgas']:.1f}", fontsize=25, weight="normal", color=edge, va="center")
         ax.text(x + 1.70, 3.40, "Mgas / block", fontsize=10.5, color="#30343B", va="center")
         ax.plot([x + .25, x + 3.93], [3.02, 3.02], color="#D9DDE3", linewidth=.9)
-        ax.text(x + .25, 2.60, f"{row['slot_writes']:,.0f}", fontsize=18, weight="bold", color="#20242B", va="center")
+        ax.text(x + .25, 2.60, f"{row['slot_writes']:,.0f}", fontsize=18, weight="normal", color="#20242B", va="center")
         ax.text(x + 1.70, 2.60, "storage writes / block", fontsize=10.5, color="#30343B", va="center")
-        ax.text(x + .25, 2.02, f"{row['slot_reads']:,.0f}", fontsize=18, weight="bold", color="#20242B", va="center")
+        ax.text(x + .25, 2.02, f"{row['slot_reads']:,.0f}", fontsize=18, weight="normal", color="#20242B", va="center")
         ax.text(x + 1.70, 2.02, "storage reads / block", fontsize=10.5, color="#30343B", va="center")
         ax.text(x + .25, 1.63, f"State-access sample: {row['bal_samples']:,.0f} blocks",
                 fontsize=8.8, color="#737A84", va="bottom")

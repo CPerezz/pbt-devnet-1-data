@@ -4,21 +4,21 @@ Work is underway to replace Ethereum’s Merkle-Patricia trie (MPT) with the Par
 
 For this, we propose the offline migration specified in [EIP-8347](https://github.com/ethereum/EIPs/blob/66daa41124581e4e839e89d71eb06b6cd4b1f9b8/EIPS/eip-8347.md). While a node builds the PBT tree, the chain continues producing blocks and validating them against the MPT. The node must apply those changes to the new tree and catch up with the head. It then maintains both trees until the new commitment becomes active. This is where the "offline" concept comes from. The node keeps using the MPT as normal, while maintaining the PBT offline.
 
-In this report, we analyze a devnet that ran from 22 to 30 October 2026. It used the Glamsterdam spec and state derived from mainnet. The devnet included four execution clients: Geth, Besu, Nethermind and Erigon. We tested two ways of preparing the new tree, followed by a long period of dual-tree processing.
+In this report, we analyze a devnet that ran from 22 to 30 October 2026. It used the Glamsterdam spec and state derived from mainnet. The devnet included four execution clients: Geth, Besu, Nethermind and Erigon. We tested two ways of preparing the new tree, followed by a long period of dual-tree processing. The results and figures can be [reproduced from this repository](README.md).
 
-### TLDR
+### TL;DR
 
 - The PBT conversion took **roughly 3–6 hours**, including updating the new state to the chain head.
 - The chain kept producing blocks while nodes built and maintained both trees. Before the PBT fork activation, per-node median `engine_newPayload` response times were **34–180 ms** for `VALID` responses.
-- Clients produced **matching state roots at 1,128 sampled block heights**. All nine nodes sucessfully crossed the PBT fork.
+- Clients produced **matching state roots at 1,128 sampled block heights**. All nine nodes successfully crossed the PBT fork.
 
-This rehearsal showed that **migrating to PBT is feasible on mainnet**, even for lower-resource nodes and under slightly higher transaction loads than the average mainnet. There is still **hardening and testing work** that neds to be done, however, this is a **very positive result** towards showing that the migration can be done live, without stopping the chain.
+This rehearsal showed that **migrating to PBT is feasible on mainnet**, even for lower-resource nodes and under transaction loads slightly higher than average mainnet. **Hardening and testing work** remains, but this is a **very positive result** toward showing that the migration can be performed live without stopping the chain.
 
 ## How does offline migration work?
 
 The Partitioned Binary Tree (PBT) replaces Ethereum’s Merkle-Patricia trie (MPT) with a binary tree containing accounts, storage and chunked code. The layout aims to reduce witness sizes and proving costs. [EIP-8297](https://github.com/ethereum/EIPs/blob/57474d392627f777d41ac2140a82d7208b9c262f/EIPS/eip-8297.md) describes the tree, while [EIP-8347](https://github.com/ethereum/EIPs/blob/66daa41124581e4e839e89d71eb06b6cd4b1f9b8/EIPS/eip-8347.md) describes the migration.
 
-The migration starts from a finalised anchor block whose MPT commitment is already known. The node then goes through the following steps:
+The migration starts from a finalized anchor block whose MPT commitment is already known. The node then goes through the following steps:
 
 1. **Prepare the PBT.** Obtain the original account and storage keys, or preimages. Then convert the local state or import a supplied snapshot.
 2. **Verify the result.** Check the PBT’s internal consistency and reconstruct the anchor’s MPT commitment. The second check connects the converted state to the node’s own chain. Recomputing the PBT root and matching the supplied value only checks internal consistency.
@@ -32,7 +32,7 @@ The migration starts from a finalised anchor block whose MPT commitment is alrea
 
 The [experiment](https://github.com/ethpandaops/glamsterdam-devnets/blob/ffa525d66772c9e80dfa44b664a7d29da9d828b3/md/pbt-1-experiment.md) tested PBT preparation, catch-up, root agreement and activation while the chain kept running. There were three Geth nodes and two nodes for Nethermind, Besu and Erigon. Every node ran Lighthouse, with 256 validators per node and 2,304 in total.
 
-All hosts were identical DigitalOcean machines with 16 vCPU and a Xeon Gold 6548N. Each had approximately 125.8 GiB RAM and a 2.31 TiB ext4 disk. Each EL container was limited to **eight CPUs** and **16 or 32 GiB** of memory. The [deployment configuration](https://github.com/ethpandaops/glamsterdam-devnets/tree/ffa525d66772c9e80dfa44b664a7d29da9d828b3/ansible/inventories/pbt-1) and archived container records describe these settings.
+All hosts were identical DigitalOcean machines with 16 vCPUs and a Xeon Gold 6548N. Each had approximately 125.8 GiB RAM and a 2.31 TiB ext4 disk. Each EL container was limited to **eight CPUs** and **16 or 32 GiB** of memory. The [deployment configuration](https://github.com/ethpandaops/glamsterdam-devnets/tree/ffa525d66772c9e80dfa44b664a7d29da9d828b3/ansible/inventories/pbt-1) and archived container records describe these settings.
 
 In the rehearsal, snapshot imports started from the same anchor block, **N = 24,453,558**. Self-conversions used later states already available on each node. This changes how many blocks the new tree must replay before reaching the head.
 
@@ -56,19 +56,19 @@ The [network configuration](https://github.com/ethpandaops/glamsterdam-devnets/t
 
 The chain inherited mainnet history through block 24,350,000. Its state was later bloated for earlier Glamsterdam benchmarking, before this migration rehearsal started. The bloat was therefore inherited test state, not work created specifically for the rehearsal.
 
-After the anchor, we had a heavy IO window of 50,400 blocks. This is what the nodes importing the snapshot had to replay. Consensus genesis followed, with two distinct windows that nodes need to process while keeping the dual tree processing. First, we had nomral load targetting average mainnet operation and then a XEN-style load that stressed the state tree. This is a known stress case on mainnet for state access.
+After the anchor, we had a heavy I/O window of 50,400 blocks. This is what the nodes importing the snapshot had to replay. Consensus genesis followed, with two distinct windows that nodes needed to process while maintaining both trees. First came normal load targeting average mainnet operation, followed by a XEN-style load that stressed the state tree. This is a known stress case on mainnet for state access.
 
 ![Chain eras and measured workload intensity](figures/02-workload-summary.png)
 
 ## PBT conversion time depends on the anchor and replay workload
 
-The PBT conversion has two main parts. First, the nodes builds the new tree from the anchor and verifies it is correct. This can be done by self-conversion of snapshot import. We call this the **build** phase. Second, the node applies block access lists (BALs) to the new tree until it reaches the chain head. We call this the **replay** phase. The following plot shows build and replay time for each run.
+The PBT conversion has two main parts. First, the node builds the new tree from the anchor and verifies it is correct. This can be done by self-conversion or snapshot import. We call this the **build** phase. Second, the node applies block access lists (BALs) to the new tree until it reaches the chain head. We call this the **replay** phase. The following plot shows build and replay time for each run.
 
 ![Build and replay times for PBT conversion runs](figures/03-conversion-times.png)
 
 Self-conversion performed much better than initially expected. In Geth and Besu, self-conversion took less time in total than the import route. Replay explains much of this variation. Geth-1 imported at the anchor block and spent 3.80 hours replaying the storage-heavy synthetic range. Geth-3 started much later, at block 24,503,830, and caught up in about three minutes despite slightly longer build work. Besu showed the same broad pattern, while Nethermind did not. Anchor age and the intervening workload can therefore matter more than build speed alone.
 
-Some completed runs followed unsuccessful attempts. Nethermind resumed replay after memory failures, while Besu’s earlier imports included Java heap exhaustion. Clients had to deploy fixes in flight, which then resulted in sucessfull conversion. Figure 3 shows only these sucessfull conversions.
+Some completed runs followed unsuccessful attempts. Nethermind resumed replay after memory failures, while Besu’s earlier imports included Java heap exhaustion. Clients had to deploy fixes in flight, which then resulted in successful conversion. Figure 3 shows only these successful conversions.
 
 ## Live block processing during migration
 
@@ -94,7 +94,7 @@ CPU was not the main constraint during conversion and catch-up. Nodes used **2.0
 
 Memory was tighter. Several runs reached their container limit, and Nethermind-1 recorded host OOM-kill increments while operating under a 16 GiB cap. This was later fixed with a client release.
 
-The Geth traces change after activation. All three nodes suffered OOM kills under their initial 16 or 32 GiB limits. During recovery, we deployed a new Geth builds and raised the memory limit to 64 GiB. This is why the plotted caps and memory use rise above the initial limits. We discuss the incident further below.
+The Geth traces change after activation. All three nodes suffered OOM kills under their initial 16 or 32 GiB limits. During recovery, we deployed new Geth builds and raised their memory limits to 64 GiB. This is why the plotted caps and memory use rise above the initial limits. We discuss the incident further below.
 
 ## Additional disk space during PBT conversion
 

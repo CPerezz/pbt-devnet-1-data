@@ -167,51 +167,51 @@ L 773.28 270.253484
     <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="33.93" y="57.414669" transform="rotate(-0 33.93 57.414669)">Gas stayed near 100 Mgas while storage writes varied 8.3×</text>
    </g>
    <g id="text_3">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(58.099805 100.63359)">mainnet history</text>
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(75.300938 114.724098)">to 24.35M</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(63.617227 100.674606)">mainnet history</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(78.576445 114.724098)">to 24.35M</text>
    </g>
    <g id="text_4">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #20242b" x="208.584" y="108.254293" transform="rotate(-0 208.584 108.254293)">bloat</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #20242b" x="208.584" y="108.254293" transform="rotate(-0 208.584 108.254293)">bloat</text>
    </g>
    <g id="text_5">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(249.276047 101.691793)">anchor N</text>
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(242.611828 114.053082)">24,453,558</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(252.097922 101.691793)">anchor N</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(245.763469 114.188434)">24,453,558</text>
    </g>
    <g id="text_6">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(352.404891 100.63359)">synthetic replay</text>
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(330.334383 113.799606)">50,400 prepared blocks</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(358.010906 100.674606)">synthetic replay</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(338.12243 113.799606)">50,400 prepared blocks</text>
    </g>
    <g id="text_7">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(503.237953 100.63359)">average mainnet load</text>
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(532.939828 114.816793)">from 22 Oct</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(510.151547 100.674606)">average mainnet load</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(536.623852 114.816793)">from 22 Oct</text>
    </g>
    <g id="text_8">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(689.522461 101.691793)">XEN load</text>
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(681.088828 114.816793)">from 26 Oct</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(692.35418 101.691793)">XEN load</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(684.772852 114.816793)">from 26 Oct</text>
    </g>
    <g id="text_9">
     <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #737a84" x="781.65" y="142.640461" transform="rotate(-0 781.65 142.640461)">schematic, not to scale</text>
    </g>
    <g id="text_10">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="195.219379" transform="rotate(-0 47.88 195.219379)">Synthetic replay</text>
+    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="195.219379" transform="rotate(-0 47.88 195.219379)">Synthetic replay</text>
    </g>
    <g id="text_11">
     <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6570" x="47.88" y="215.463841" transform="rotate(-0 47.88 215.463841)">N+1 to live-chain genesis</text>
    </g>
    <g id="text_12">
-    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #547b50" x="47.88" y="255.519606" transform="rotate(-0 47.88 255.519606)">100.1</text>
+    <text style="font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #547b50" x="47.88" y="255.519606" transform="rotate(-0 47.88 255.519606)">100.1</text>
    </g>
    <g id="text_13">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="128.79" y="251.753415" transform="rotate(-0 128.79 251.753415)">Mgas / block</text>
    </g>
    <g id="text_14">
-    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="298.391812" transform="rotate(-0 47.88 298.391812)">5,534</text>
+    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="298.391812" transform="rotate(-0 47.88 298.391812)">5,534</text>
    </g>
    <g id="text_15">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="128.79" y="296.44398" transform="rotate(-0 128.79 296.44398)">storage writes / block</text>
    </g>
    <g id="text_16">
-    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="330.792471" transform="rotate(-0 47.88 330.792471)">16</text>
+    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="330.792471" transform="rotate(-0 47.88 330.792471)">16</text>
    </g>
    <g id="text_17">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="128.79" y="328.844639" transform="rotate(-0 128.79 328.844639)">storage reads / block</text>
@@ -220,25 +220,25 @@ L 773.28 270.253484
     <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #737a84" x="47.88" y="345.789278" transform="rotate(-0 47.88 345.789278)">State-access sample: 504 blocks</text>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="195.219379" transform="rotate(-0 307.908 195.219379)">Average mainnet load</text>
+    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="195.219379" transform="rotate(-0 307.908 195.219379)">Average mainnet load</text>
    </g>
    <g id="text_20">
     <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6570" x="307.908" y="215.463841" transform="rotate(-0 307.908 215.463841)">12-second slots from 22 Oct</text>
    </g>
    <g id="text_21">
-    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0072b2" x="307.908" y="255.519606" transform="rotate(-0 307.908 255.519606)">95.8</text>
+    <text style="font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0072b2" x="307.908" y="255.519606" transform="rotate(-0 307.908 255.519606)">95.8</text>
    </g>
    <g id="text_22">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="388.818" y="251.753415" transform="rotate(-0 388.818 251.753415)">Mgas / block</text>
    </g>
    <g id="text_23">
-    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="298.391812" transform="rotate(-0 307.908 298.391812)">665</text>
+    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="298.391812" transform="rotate(-0 307.908 298.391812)">665</text>
    </g>
    <g id="text_24">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="388.818" y="296.44398" transform="rotate(-0 388.818 296.44398)">storage writes / block</text>
    </g>
    <g id="text_25">
-    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="330.792471" transform="rotate(-0 307.908 330.792471)">404</text>
+    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="330.792471" transform="rotate(-0 307.908 330.792471)">404</text>
    </g>
    <g id="text_26">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="388.818" y="328.844639" transform="rotate(-0 388.818 328.844639)">storage reads / block</text>
@@ -247,25 +247,25 @@ L 773.28 270.253484
     <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #737a84" x="307.908" y="345.789278" transform="rotate(-0 307.908 345.789278)">State-access sample: 528 blocks</text>
    </g>
    <g id="text_28">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="195.219379" transform="rotate(-0 567.936 195.219379)">XEN load</text>
+    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="195.219379" transform="rotate(-0 567.936 195.219379)">XEN load</text>
    </g>
    <g id="text_29">
     <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6570" x="567.936" y="215.463841" transform="rotate(-0 567.936 215.463841)">Load started 26 Oct, 11:09 UTC</text>
    </g>
    <g id="text_30">
-    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #b76b13" x="567.936" y="255.519606" transform="rotate(-0 567.936 255.519606)">106.3</text>
+    <text style="font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #b76b13" x="567.936" y="255.519606" transform="rotate(-0 567.936 255.519606)">106.3</text>
    </g>
    <g id="text_31">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="648.846" y="251.753415" transform="rotate(-0 648.846 251.753415)">Mgas / block</text>
    </g>
    <g id="text_32">
-    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="298.391812" transform="rotate(-0 567.936 298.391812)">1,057</text>
+    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="298.391812" transform="rotate(-0 567.936 298.391812)">1,057</text>
    </g>
    <g id="text_33">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="648.846" y="296.44398" transform="rotate(-0 648.846 296.44398)">storage writes / block</text>
    </g>
    <g id="text_34">
-    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="330.792471" transform="rotate(-0 567.936 330.792471)">1,106</text>
+    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="330.792471" transform="rotate(-0 567.936 330.792471)">1,106</text>
    </g>
    <g id="text_35">
     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="648.846" y="328.844639" transform="rotate(-0 648.846 328.844639)">storage reads / block</text>

@@ -38,23 +38,9 @@ def build_label(value):
 def report_tables(data):
     """All table cells are taken from the same calculations as the figures."""
     tables = {}
-    tables["workloads"] = table(
-        ["Window", "Gas/tx block samples", "State-access samples", "Mgas/block", "Tx/block", "Storage writes/block", "Storage reads/block"],
-        [["average mainnet load" if r["period"] == "live, before load" else r["period"],
-          number(r["blocks"], 0), number(r["bal_samples"], 0), number(r["mgas"], 2),
-          number(r["txs"], 1), number(r["slot_writes"], 1), number(r["slot_reads"], 1)]
-         for r in data["workloads"]
-         if r["chain"] == "devnet" and r["period"] != "bloat (pre-anchor)"])
     resource_rows = [r for r in data["disk"] if r["status"] == "valid"]
-    tables["resources"] = table(
-        ["Run", "EL cores mean/p95", "Host cores mean/p95", "RSS p95/peak GiB", "Usage peak GiB", "CPU/memory coverage"],
-        [[r["run_id"], f'{number(r["cpu_mean"])}/{number(r["cpu_p95"])}',
-          f'{number(r["host_cpu_mean"])}/{number(r["host_cpu_p95"])}',
-          f'{number(r["rss_p95_gib"])}/{number(r["rss_peak_gib"])}', number(r["usage_peak_gib"]),
-          f'{number(100*r["cpu_samples"]/r["samples"], 1)}%/{number(100*r["memory_samples"]/r["samples"], 1)}%']
-         for r in resource_rows])
     tables["disk"] = table(
-        ["Run", "Baseline/peak GiB", "Extra GiB", "Input peak GiB", "Min free GiB", "Physical read/write GiB", "IO coverage"],
+        ["Run", "Baseline/peak GiB", "Extra GiB", "Input peak GiB", "Min free GiB", "Physical read/write GiB", "I/O coverage"],
         [[r["run_id"], f'{number(r["baseline_gib"], 1)}/{number(r["peak_gib"], 1)}', number(r["extra_gib"], 1),
           number(r["input_peak_gib"], 1), number(r["free_min_gib"], 1),
           f'{number(r["physical_read_gib"], 1)}/{number(r["physical_written_gib"], 1)}',
