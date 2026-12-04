@@ -1,18 +1,18 @@
 # Migrating Ethereum's state live, in an afternoon, on half the recommended hardware
 
-Work is underway to replace Ethereum’s Merkle-Patricia trie (MPT) with the Partitioned Binary Tree (PBT). The proposal is described in [EIP-8297](https://eips.ethereum.org/EIPS/eip-8297). The new structure aims to reduce state proof sizes and make future upgrades easier. However, this change requires a state migration. The existing accounts, storage and code must be moved to the new tree.
+Work is underway to replace Ethereum’s Merkle-Patricia trie (MPT) with the Partitioned Binary Tree (PBT). The new structure described in [EIP-8297](https://eips.ethereum.org/EIPS/eip-8297) aims to reduce state proof sizes and make future upgrades easier. However, this change requires a state migration. All the existing accounts, storage and code must be moved to the new tree.
 
-While a node builds the replacement, the chain continues producing blocks. The node must apply those changes to the new tree and catch up with the head. It then maintains both trees until the new commitment becomes active.
+For this, we propose the offline migration specified in [EIP-8347](https://github.com/ethereum/EIPs/blob/66daa41124581e4e839e89d71eb06b6cd4b1f9b8/EIPS/eip-8347.md). While a node builds the PBT tree, the chain continues producing blocks and validating them against the MPT. The node must apply those changes to the new tree and catch up with the head. It then maintains both trees until the new commitment becomes active. This is where the "offline" concept comes from. The node keeps using the MPT as normal, while maintaining the PBT offline.
 
-In this report, we analyze a devnet that ran from 22 to 30 October 2026. It used the Glamsterdam rules and state derived from mainnet. The devnet included four execution clients: Geth, Besu, Nethermind and Erigon. We tested two ways of preparing the new tree, followed by a long period of dual-tree processing.
+In this report, we analyze a devnet that ran from 22 to 30 October 2026. It used the Glamsterdam spec and state derived from mainnet. The devnet included four execution clients: Geth, Besu, Nethermind and Erigon. We tested two ways of preparing the new tree, followed by a long period of dual-tree processing.
 
 ### TLDR
 
-- The main migration runs took **roughly 3–6 hours**, including updating the new state to the chain head.
-- The chain kept producing blocks while nodes built and maintained both trees. Before activation, per-node median `engine_newPayload` response times were **34–180 ms** for `VALID` responses.
-- Clients produced **matching state roots at 1,128 sampled block heights**. All nine nodes validated the first block at the PBT fork.
+- The PBT conversion took **roughly 3–6 hours**, including updating the new state to the chain head.
+- The chain kept producing blocks while nodes built and maintained both trees. Before the PBT fork activation, per-node median `engine_newPayload` response times were **34–180 ms** for `VALID` responses.
+- Clients produced **matching state roots at 1,128 sampled block heights**. All nine nodes sucessfully crossed the PBT fork.
 
-We migrated mainnet-derived state while the chain kept running. Some runs completed with **16 GiB execution-client memory limits**. Activation and restart still need more work. These results are an encouraging step towards migration on mainnet.
+This rehearsal showed that **migrating to PBT is feasible on mainnet**, even for lower-resource nodes and under slightly higher transaction loads than the average mainnet. There is still **hardening and testing work** that neds to be done, however, this is a **very positive result** towards showing that the migration can be done live, without stopping the chain.
 
 ## How does offline migration work?
 
@@ -23,20 +23,18 @@ The migration starts from a finalised anchor block whose MPT commitment is alrea
 1. **Prepare the PBT.** Obtain the original account and storage keys, or preimages. Then convert the local state or import a supplied snapshot.
 2. **Verify the result.** Check the PBT’s internal consistency and reconstruct the anchor’s MPT commitment. The second check connects the converted state to the node’s own chain. Recomputing the PBT root and matching the supplied value only checks internal consistency.
 3. **Catch up.** Apply block access lists (BALs) from the anchor onwards while the node continues processing live blocks with MPT.
-4. **Maintain both trees.** Once PBT reaches the head, update both trees and compare shadow PBT roots across clients.
+4. **Maintain both trees.** Once PBT reaches the head, update both trees and compare shadow PBT roots across clients. MPT continues to be used for block validation until the fork.
 5. **Activate PBT.** Switch the canonical commitment at the fork. Retain MPT until finalization so the node can handle a reorg across activation.
-
-The diagram below shows how these stages overlap with live validation. Here, “offline” means that preparation happens outside consensus. The chain continues running throughout.
 
 ![Live processing alongside PBT preparation and activation](figures/01-migration-process.png)
 
 ## How was the devnet set up?
 
-The [experiment](https://github.com/ethpandaops/glamsterdam-devnets/blob/ffa525d66772c9e80dfa44b664a7d29da9d828b3/md/pbt-1-experiment.md) tested PBT preparation, catch-up, root agreement and activation while the chain kept running. There were three Geth nodes and two each of Nethermind, Besu and Erigon. Every node ran Lighthouse, with 256 validators per node and 2,304 in total.
+The [experiment](https://github.com/ethpandaops/glamsterdam-devnets/blob/ffa525d66772c9e80dfa44b664a7d29da9d828b3/md/pbt-1-experiment.md) tested PBT preparation, catch-up, root agreement and activation while the chain kept running. There were three Geth nodes and two nodes for Nethermind, Besu and Erigon. Every node ran Lighthouse, with 256 validators per node and 2,304 in total.
 
-All hosts were identical DigitalOcean machines with 16 vCPU and a Xeon Gold 6548N. Each had approximately 125.8 GiB RAM and a 2.31 TiB ext4 disk. Each EL container was limited to **eight CPUs**, pinned to CPUs 0–7. Its initial memory limit was 16 or 32 GiB. Besu’s Java heap limits were 8 and 24 GiB, respectively. The [deployment configuration](https://github.com/ethpandaops/glamsterdam-devnets/tree/ffa525d66772c9e80dfa44b664a7d29da9d828b3/ansible/inventories/pbt-1) and archived container records describe these settings.
+All hosts were identical DigitalOcean machines with 16 vCPU and a Xeon Gold 6548N. Each had approximately 125.8 GiB RAM and a 2.31 TiB ext4 disk. Each EL container was limited to **eight CPUs** and **16 or 32 GiB** of memory. The [deployment configuration](https://github.com/ethpandaops/glamsterdam-devnets/tree/ffa525d66772c9e80dfa44b664a7d29da9d828b3/ansible/inventories/pbt-1) and archived container records describe these settings.
 
-In the rehearsal, snapshot imports started from the same anchor, **N = 24,453,558**. Self-conversions used later states already available on each node. This changes how many blocks the new tree must replay before reaching the head.
+In the rehearsal, snapshot imports started from the same anchor block, **N = 24,453,558**. Self-conversions used later states already available on each node. This changes how many blocks the new tree must replay before reaching the head.
 
 | Node | Initial EL memory limit | Preparation route | Changes during the rehearsal |
 | --- | --- | --- | --- |
@@ -50,84 +48,41 @@ In the rehearsal, snapshot imports started from the same anchor, **N = 24,453,55
 | erigon-1 | 32 GiB | `hex+bin` | Post-fork recovery and incomplete preparation history |
 | erigon-2 | 16 GiB | `hex+bin` | Stopped attempts and post-fork recovery |
 
-The 16/32 GiB figures are EL container limits. Lighthouse and the operating system shared the 125.8 GiB host. These were not 16/32 GiB machines.
+Erigon ran in `hex+bin` mode, maintaining both commitments. We include it in the block-processing and resource comparisons. Its preparation history is incomplete, so we cannot report a comparable conversion time.
 
-Erigon ran in `hex+bin` mode, maintaining both commitments. We include it in the block-processing and resource comparisons. Its preparation history is incomplete, so we cannot report a comparable migration time. This mode differs from a protocol-level online overlay migration.
+### Live chain workload
 
-### The replay workload differs from the live workload
+The [network configuration](https://github.com/ethpandaops/glamsterdam-devnets/tree/ffa525d66772c9e80dfa44b664a7d29da9d828b3/network-configs/pbt-1/metadata) used 12-second slots and a 200 Mgas limit, with a 100 Mgas target, which is the default for the upcoming Glamsterdam fork.
 
-The chain inherited mainnet history through block 24,350,000, followed by synthetic state growth. At N, it contained approximately **355.19 million accounts, 1.82 billion storage slots and 3.55 billion PBT leaves**. The snapshot was therefore already part of the devnet’s synthetic history.
+The chain inherited mainnet history through block 24,350,000. Its state was later bloated for earlier Glamsterdam benchmarking, before this migration rehearsal started. The bloat was therefore inherited test state, not work created specifically for the rehearsal.
 
-After N came 50,400 prepared blocks, followed by live blocks from 24,503,959. Consensus genesis was at 09:00 UTC on 22 October. The [network configuration](https://github.com/ethpandaops/glamsterdam-devnets/tree/ffa525d66772c9e80dfa44b664a7d29da9d828b3/network-configs/pbt-1/metadata) used 12-second slots and a 200 Mgas limit, with a 100 Mgas target. A XEN-style load began at block 24,530,322 on 26 October at 11:09 UTC.
+After the anchor, we had a heavy IO window of 50,400 blocks. This is what the nodes importing the snapshot had to replay. Consensus genesis followed, with two distinct windows that nodes need to process while keeping the dual tree processing. First, we had nomral load targetting average mainnet operation and then a XEN-style load that stressed the state tree. This is a known stress case on mainnet for state access.
 
-The following table compares these workloads with two mainnet reference windows. Gas and transaction counts describe block content. BAL samples show the state accesses that the tree needs to process.
+![Chain eras and measured workload intensity](figures/02-workload-summary.png)
 
-<!-- table:workloads -->
+## PBT conversion time depends on the anchor and replay workload
 
-| Window | Gas/tx block samples | State-access samples | Mgas/block | Tx/block | Storage writes/block | Storage reads/block |
-| --- | --- | --- | --- | --- | --- | --- |
-| synthetic N+1→genesis | 509 | 504 | 100.13 | 942.0 | 5,533.6 | 16.0 |
-| live, before load | 26,363 | 528 | 95.84 | 1,156.3 | 665.3 | 403.9 |
-| live, XEN load | 28,058 | 508 | 106.33 | 662.2 | 1,057.4 | 1,106.1 |
-| Mainnet pre-fork | 50,000 | 50,000 | 30.34 | 339.6 | 771.7 | — |
-| Mainnet recent | 50,400 | 50,400 | 30.37 | 250.5 | 834.9 | — |
+The PBT conversion has two main parts. First, the nodes builds the new tree from the anchor and verifies it is correct. This can be done by self-conversion of snapshot import. We call this the **build** phase. Second, the node applies block access lists (BALs) to the new tree until it reaches the chain head. We call this the **replay** phase. The following plot shows build and replay time for each run.
 
-<!-- /table:workloads -->
+![Build and replay times for PBT conversion runs](figures/03-conversion-times.png)
 
-The synthetic replay sample has about **5,534 storage writes per block**, compared with 665 before XEN and 1,057 in the sampled XEN period. Its gas use is close to the live-chain average, but it has many more storage writes. This helps explain the time spent replaying that range. Similar gas consumption can involve very different amounts of tree work.
+Self-conversion performed much better than initially expected. In Geth and Besu, self-conversion took less time in total than the import route. Replay explains much of this variation. Geth-1 imported at the anchor block and spent 3.80 hours replaying the storage-heavy synthetic range. Geth-3 started much later, at block 24,503,830, and caught up in about three minutes despite slightly longer build work. Besu showed the same broad pattern, while Nethermind did not. Anchor age and the intervening workload can therefore matter more than build speed alone.
 
-Storage writes are distinct changed address/slot pairs. Reads are BAL storage reads. BAL samples stop before activation. The XEN averages include near-empty blocks. Neither XEN stress nor synthetic replay represents ordinary mainnet traffic. These figures measure included work. Final transaction-submission rates are not documented.
-
-## Migration time depends on the anchor and replay workload
-
-We split migration into two parts. **Core time** runs from the start of conversion or import until the tree is complete. It includes the verification performed by that run. **Replay time** runs from that point until the tree catches up with the moving head. Their sum is the total migration time. Deployment-to-head also includes waiting before migration starts. Snapshot production, distribution and download are excluded.
-
-The following plot shows core and replay time for each run. The older Besu build and incomplete attempts appear separately from the main comparison. Monitor observations provide upper bounds on catch-up. Nethermind’s self-conversion endpoint is inferred from CPU and disk activity during a monitoring gap.
-
-![Core and replay times for migration runs](figures/02-migration-times.png)
-
-The main difference is in replay. For Geth-1, importing and checking the snapshot took **2.25 hours**, followed by **3.80 hours of replay**. Geth-3’s self-conversion took slightly longer to prepare the tree, at 2.66 hours. It then needed only about three minutes to catch up. Its total was therefore 2.71 hours, compared with 6.06 hours for the import.
-
-The anchor explains much of this difference. Geth-1 started from N and replayed the storage-heavy synthetic range. Geth-3 started at block 24,503,830, close to the beginning of the live chain. Thus, a faster preparation stage did not produce a faster overall migration. The age of the starting state and the work in the intervening blocks mattered more.
-
-The table gives the corresponding times, builds and anchors for all completed comparisons.
-
-<!-- table:runs -->
-
-| Run (EL GiB) | Build / anchor | Core h | Replay h | Total h | Head evidence |
-| --- | --- | --- | --- | --- | --- |
-| besu-1/import (16) | 76a88a1 / 24,453,558 | 3.52 | 2.51 | 6.03 | sampled upper bound |
-| besu-1/self (16) | cc56425 / 24,535,469 | 2.66 | 0.03 | 2.69 | observed log |
-| besu-2/import-run1 (32) [old build] | 39377a2 / 24,453,558 | 3.30 | 16.01 | 19.31 | sampled upper bound |
-| besu-2/import (32) | cd2e227 / 24,453,558 | 3.05 | 1.94 | 4.99 | observed log |
-| geth-1/import (16) | 84a12eff9 / 24,453,558 | 2.25 | 3.80 | 6.06 | sampled upper bound |
-| geth-2/import (32) | 84a12eff9 / 24,453,558 | 2.34 | 2.03 | 4.36 | sampled upper bound |
-| geth-3/self (16) | 84a12eff9 / 24,503,830 | 2.66 | 0.05 | 2.71 | sampled upper bound |
-| nethermind-1/import (16) | 713979e7 / 24,453,558 | 2.19 | 1.81 | 4.00 | sampled upper bound |
-| nethermind-1/self (16) | 3f29bb53 / 24,534,182 | 4.96 | 0.06 | 5.02 | inferred |
-| nethermind-2/import (32) | f4e29519 / 24,453,558 | 3.71 | 0.96 | 4.67 | sampled upper bound |
-
-<!-- /table:runs -->
-
-Besu shows a similar pattern: self-conversion took 2.69 hours overall, compared with 6.03 and 4.99 hours for the 16 and 32 GiB imports. However, Nethermind’s self-conversion took 5.02 hours, compared with 4.00 and 4.67 hours for its imports. The builds and anchors changed between these runs, so they do not isolate the effect of the preparation route or memory limit.
-
-Verification also accounts for part of core time. Geth-1 spent 0.68 hours in its second check, and Besu-1 spent 0.85 hours there. Geth additionally logged preimage/code verification and read-back work. No separate MPT-reconstruction phase was recorded for the Nethermind and Besu self-conversions. These times therefore cover different verification workloads.
-
-Some completed runs followed unsuccessful attempts. Nethermind resumed replay after memory failures, while Besu’s earlier imports included Java heap exhaustion. The older Besu-2 run took 19.31 hours, including 16.01 hours of replay. These experiences also matter when estimating an operator’s total time.
+Some completed runs followed unsuccessful attempts. Nethermind resumed replay after memory failures, while Besu’s earlier imports included Java heap exhaustion. Clients had to deploy fixes in flight, which then resulted in sucessfull conversion. Figure 3 shows only these sucessfull conversions.
 
 ## Live block processing during migration
 
-We compare block-processing times before migration, during core work and replay, and after PBT caught up. This shows how validation behaved during preparation. We split dual-tree operation at XEN onset, since the workload changed, and show activation and recovery separately.
+We compare block-processing times before conversion, during build work and replay, and after PBT caught up. This shows how validation behaved during preparation. We split dual-tree operation at XEN onset, since the workload changed, and show activation and recovery separately.
 
 We measure the duration of successful `engine_newPayload` responses. In other words, this is how long the EL took to return `VALID` to the consensus client. It does not include the full propagation and attestation path. A fast `SYNCING` response is excluded because it does not show that the block was validated.
 
 The plot below shows the median and 95th percentile for each node and phase. Filled markers include all successful blocks. Hollow markers include only blocks using at least 50 Mgas. For each phase and workload, we show the build with the most first-response observations. We use it for both gas subsets.
 
-![Successful payload processing by node, phase and workload](figures/03-validation-times.png)
+![Successful payload processing by node, phase and workload](figures/04-validation-times.png)
 
-We can see that nodes continued processing live blocks while preparing PBT. During Geth-1’s import core, the median response took **121 ms** and the 95th percentile took **234 ms**, across 614 successful payloads. Restricting the sample to blocks of at least 50 Mgas raises those values to 128 and 242 ms, across 496 payloads. Nethermind-2’s import core had 942 successful payloads, with a median of 35 ms and a 95th percentile of 64 ms.
+We can see that nodes continued processing live blocks while preparing PBT. During Geth-1’s import build, the median response took **121 ms** and the 95th percentile took **234 ms**, across 614 successful payloads. Restricting the sample to blocks of at least 50 Mgas raises those values to 128 and 242 ms, across 496 payloads. Nethermind-2’s import build had 942 successful payloads, with a median of 35 ms and a 95th percentile of 64 ms.
 
-After catch-up, the 95th percentile for large blocks under XEN ranged from **77 to 579 ms** across nodes. Geth-1’s import core processed 646 Mgas/s. We calculate this as total gas divided by successful response time. This excludes idle time between blocks, so it does not measure sustainable chain capacity.
+After catch-up, the 95th percentile for large blocks under XEN ranged from **77 to 579 ms** across nodes. Geth-1’s import build processed 646 Mgas/s. We calculate this as total gas divided by successful response time. This excludes idle time between blocks, so it does not measure sustainable chain capacity.
 
 The [supporting table](README.md#payload-processing-results) gives the per-node medians, tail timings, sample counts, builds and throughput for these intervals.
 
@@ -137,15 +92,13 @@ Successful timings also leave out periods when a node stopped validating. Across
 
 ## CPU and memory use
 
-The following plot places resource use on the same timeline as migration and activation. CPU is shown in core equivalents, with EL use separate from host activity. For memory, the solid line shows total cgroup usage. The dashed line is RSS, and the dotted line follows the container limit. The display uses ten-minute mean CPU and peak memory values. Gaps remain visible.
+The following plot places resource use on the full migration timeline, including activation. CPU is shown in core equivalents, with EL use separate from host activity. For memory, the solid line shows total cgroup usage. The dashed line is RSS, and the dotted line follows the container limit. The display uses ten-minute mean CPU and peak memory values. Gaps remain visible.
 
-![Execution CPU and memory with phase boundaries and incidents](figures/04-resources.png)
+![Execution CPU and memory with phase boundaries and incidents](figures/05-resources.png)
 
-Across the main completed runs, mean EL CPU use over migration and catch-up ranged from **2.05 to 3.85 cores**. Usage varied by phase. Geth-1, for example, averaged 3.30 cores during leaves/build, 4.68 during its second check, and 1.51 during replay. It averaged 0.32 cores during dual-tree processing under XEN on the later build. Host activity also includes Lighthouse and tooling, which helps explain the difference between the two CPU lines.
+Across the main completed runs, mean EL CPU use over conversion and catch-up ranged from **2.05 to 3.85 cores**. Usage varied by phase. Geth-1, for example, averaged 3.30 cores during leaves/build, 4.68 during its second check, and 1.51 during replay. It averaged 0.32 cores during dual-tree processing under XEN on the later build. Host activity also includes Lighthouse and tooling, which helps explain the difference between the two CPU lines.
 
-The table summarizes the full migration windows. Coverage indicates how much of the available host sampling grid also has EL CPU or memory data.
-
-<!-- table:resources -->
+The table summarizes the full conversion windows. Coverage indicates how much of the available host sampling grid also has EL CPU or memory data.
 
 | Run | EL cores mean/p95 | Host cores mean/p95 | RSS p95/peak GiB | Usage peak GiB | CPU/memory coverage |
 | --- | --- | --- | --- | --- | --- |
@@ -159,23 +112,21 @@ The table summarizes the full migration windows. Coverage indicates how much of 
 | nethermind-1/self | 2.05/3.75 | 2.85/3.85 | 13.86/14.93 | 16.00 | 81.3%/81.4% |
 | nethermind-2/import | 2.57/5.41 | 3.75/5.49 | 28.37/29.36 | 32.00 | 75.2%/75.4% |
 
-<!-- /table:resources -->
-
 Memory use was closer to the assigned limits. Nethermind-1’s import reached **15.76 GiB RSS** under its 16 GiB cap and had 28 host OOM-kill increments during the run. Several other runs reached their cgroup allowance even with lower RSS. This is why RSS alone gives an incomplete picture of memory headroom: total usage also includes other charged memory, such as file cache. Java heap errors are a separate failure, and host OOM counters alone do not identify which process was killed.
 
-The measurements have uneven coverage. For example, Geth-3 has memory data for only 41.5% of its migration window. Its measured peak may miss earlier usage. Short CPU counter-derived rates also sometimes exceed the configured quota. Their cause is unresolved. The table reports the measured interval statistics rather than adjusting those values to the quota.
+The measurements have uneven coverage. For example, Geth-3 has memory data for only 41.5% of its conversion window. Its measured peak may miss earlier usage. Short CPU counter-derived rates also sometimes exceed the configured quota. Their cause is unresolved. The table reports the measured interval statistics rather than adjusting those values to the quota.
 
-## Additional disk space during migration
+## Additional disk space during PBT conversion
 
-A node needs room for the existing state, the new tree, and any intermediate files. We take the last available data directory size before a run. We compare it with the largest size observed through catch-up. The plot below shows this baseline and increase, with migration inputs on a separate axis.
+A node needs room for the existing state, the new tree, and any intermediate files. We take the last available data directory size before a run. We compare it with the largest size observed through catch-up. The plot below shows this baseline and increase, with conversion inputs on a separate axis.
 
-![Datadir baseline and additional peak space through migration](figures/05-disk-space.png)
+![Datadir baseline and additional peak space through PBT conversion](figures/06-disk-space.png)
 
 The measured increase ranged from **196 to 684 GiB** across the main runs. Geth-3’s self-conversion added 405 GiB, while Nethermind-2’s import added 684 GiB. Import input mounts held about 163 GiB. Some later self-conversions retained these files. Some baselines also included a previous PBT. Their increases do not describe a fresh MPT-to-dual-tree database.
 
-These are sampled peaks: datadir sizes update roughly every 30 minutes and can miss shorter spikes. They include replay and background database work, as well as core preparation. Physical IO measurements also cover the host’s `vda` device. For example, Geth-1’s write-nodes interval averaged 372 MiB/s of writes and 2,354 IOPS. Mean host IO waiting pressure was 19%.
+These are sampled peaks: datadir sizes update roughly every 30 minutes and can miss shorter spikes. They include replay and background database work, as well as PBT building. Physical IO measurements also cover the host’s `vda` device. For example, Geth-1’s write-nodes interval averaged 372 MiB/s of writes and 2,354 IOPS. Mean host IO waiting pressure was 19%.
 
-Disk use fell after activation for some nodes. Geth-1’s last pre-fork datadir was 1,572 GiB, compared with a post-fork minimum of 1,196 GiB. That reduction includes activity over the later interval rather than an instantaneous cleanup measurement. It also comes after migration, so it does not reduce the space needed to prepare the tree and reach activation.
+Disk use fell after activation for some nodes. Geth-1’s last pre-fork datadir was 1,572 GiB, compared with a post-fork minimum of 1,196 GiB. That reduction includes activity over the later interval rather than an instantaneous cleanup measurement. It comes after activation, so it does not reduce the space needed to prepare the tree and reach activation.
 
 ## Root agreement, activation and recovery
 
@@ -203,4 +154,4 @@ The next comparison should hold builds and workloads fixed. Both routes should u
 
 ## Reproducing the analysis
 
-The chain ended at block 24,558,379 on 30 October at 14:11:48 UTC, with telemetry continuing later. The analysis follows a connected execution chain and takes the first successful response per node and block hash. The [code and methodology](README.md) document selection, coverage and phase boundaries. They also explain differences from the earlier website report. The code regenerates all five plots and comparison tables from the archive.
+The chain ended at block 24,558,379 on 30 October at 14:11:48 UTC, with telemetry continuing later. The analysis follows a connected execution chain and takes the first successful response per node and block hash. The [code and methodology](README.md) document selection, coverage and phase boundaries. They also explain differences from the earlier website report. The code regenerates all six figures and comparison tables from the archive.

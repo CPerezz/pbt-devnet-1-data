@@ -33005,7 +33005,7 @@ L 763.81 1675.98
    </g>
   </g>
   <g id="text_181">
-   <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="43.09" y="28.155937" transform="rotate(-0 43.09 28.155937)">4  |  Resources and incidents during the rehearsal</text>
+   <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="43.09" y="28.155937" transform="rotate(-0 43.09 28.155937)">5  |  Resources and incidents during the rehearsal</text>
   </g>
   <g id="text_182">
    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(43.09 1755.66)">UTC. CPU uses 10-minute means. Memory uses 10-minute peaks. Gaps stay visible.</text>
@@ -33060,7 +33060,7 @@ z
 " style="fill: #c9deeb; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_187">
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="313.200625" y="72.874125" transform="rotate(-0 313.200625 72.874125)">Core (darker) / replay (lighter)</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="313.200625" y="72.874125" transform="rotate(-0 313.200625 72.874125)">Build (darker) / replay (lighter)</text>
    </g>
    <g id="line2d_251">
     <path d="M 279.600625 86.675062

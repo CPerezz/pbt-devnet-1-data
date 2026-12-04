@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="821.16pt" height="450.144pt" viewBox="0 0 821.16 450.144" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>pbt-devnet-1 report</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 450.144
+L 821.16 450.144
+L 821.16 -0
+L 0 -0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 37.278 127.4976
+L 172.872 127.4976
+Q 177.336 127.4976 177.336 123.0624
+L 177.336 84.2544
+Q 177.336 79.8192 172.872 79.8192
+L 37.278 79.8192
+Q 32.814 79.8192 32.814 84.2544
+L 32.814 123.0624
+Q 32.814 127.4976 37.278 127.4976
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #65717e"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 184.032 127.4976
+L 233.136 127.4976
+Q 237.6 127.4976 237.6 123.0624
+L 237.6 84.2544
+Q 237.6 79.8192 233.136 79.8192
+L 184.032 79.8192
+Q 179.568 79.8192 179.568 84.2544
+L 179.568 123.0624
+Q 179.568 127.4976 184.032 127.4976
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #c8cdd2"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 244.296 127.4976
+L 307.35 127.4976
+Q 311.814 127.4976 311.814 123.0624
+L 311.814 84.2544
+Q 311.814 79.8192 307.35 79.8192
+L 244.296 79.8192
+Q 239.832 79.8192 239.832 84.2544
+L 239.832 123.0624
+Q 239.832 127.4976 244.296 127.4976
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #ecf0f4"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 318.51 127.4976
+L 482.004 127.4976
+Q 486.468 127.4976 486.468 123.0624
+L 486.468 84.2544
+Q 486.468 79.8192 482.004 79.8192
+L 318.51 79.8192
+Q 314.046 79.8192 314.046 84.2544
+L 314.046 123.0624
+Q 314.046 127.4976 318.51 127.4976
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #547b50"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 493.164 127.4976
+L 642.708 127.4976
+Q 647.172 127.4976 647.172 123.0624
+L 647.172 84.2544
+Q 647.172 79.8192 642.708 79.8192
+L 493.164 79.8192
+Q 488.7 79.8192 488.7 84.2544
+L 488.7 123.0624
+Q 488.7 127.4976 493.164 127.4976
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #0072b2"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 653.868 127.4976
+L 778.302 127.4976
+Q 782.766 127.4976 782.766 123.0624
+L 782.766 84.2544
+Q 782.766 79.8192 778.302 79.8192
+L 653.868 79.8192
+Q 649.404 79.8192 649.404 84.2544
+L 649.404 123.0624
+Q 649.404 127.4976 653.868 127.4976
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #b76b13"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 37.278 358.6824
+L 263.826 358.6824
+Q 270.522 358.6824 270.522 352.0296
+L 270.522 167.4144
+Q 270.522 160.7616 263.826 160.7616
+L 37.278 160.7616
+Q 30.582 160.7616 30.582 167.4144
+L 30.582 352.0296
+Q 30.582 358.6824 37.278 358.6824
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #edf5ec; stroke: #547b50; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 297.306 358.6824
+L 523.854 358.6824
+Q 530.55 358.6824 530.55 352.0296
+L 530.55 167.4144
+Q 530.55 160.7616 523.854 160.7616
+L 297.306 160.7616
+Q 290.61 160.7616 290.61 167.4144
+L 290.61 352.0296
+Q 290.61 358.6824 297.306 358.6824
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #e5f2fa; stroke: #0072b2; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 557.334 358.6824
+L 783.882 358.6824
+Q 790.578 358.6824 790.578 352.0296
+L 790.578 167.4144
+Q 790.578 160.7616 783.882 160.7616
+L 557.334 160.7616
+Q 550.638 160.7616 550.638 167.4144
+L 550.638 352.0296
+Q 550.638 358.6824 557.334 358.6824
+z
+" clip-path="url(#p2b147e0d76)" style="fill: #fcebd9; stroke: #b76b13; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 47.88 268.3152
+L 253.224 268.3152
+" clip-path="url(#p2b147e0d76)" style="fill: none; stroke: #d9dde3; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 307.908 268.3152
+L 513.252 268.3152
+" clip-path="url(#p2b147e0d76)" style="fill: none; stroke: #d9dde3; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 567.936 268.3152
+L 773.28 268.3152
+" clip-path="url(#p2b147e0d76)" style="fill: none; stroke: #d9dde3; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="33.93" y="33.804" transform="rotate(-0 33.93 33.804)">2  |  Live chain workload</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="33.93" y="57.0888" transform="rotate(-0 33.93 57.0888)">Gas stayed near 100 Mgas while storage writes varied 8.3×</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(58.099805 99.952228)">mainnet history</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(75.300938 114.042736)">to 24.35M</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #20242b" x="208.584" y="107.572931" transform="rotate(-0 208.584 107.572931)">bloat</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(249.276047 101.010431)">anchor N</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(242.611828 113.37172)">24,453,558</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(352.404891 99.952228)">synthetic replay</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(330.334383 113.118244)">50,400 prepared blocks</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(503.237953 99.952228)">average mainnet load</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(532.939828 114.135431)">from 22 Oct</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(689.522461 101.010431)">XEN load</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(681.088828 114.135431)">from 26 Oct</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #737a84" x="781.65" y="141.717872" transform="rotate(-0 781.65 141.717872)">schematic, not to scale</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="193.924369" transform="rotate(-0 47.88 193.924369)">Synthetic replay</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6570" x="47.88" y="213.995316" transform="rotate(-0 47.88 213.995316)">N+1 to live-chain genesis</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #547b50" x="47.88" y="253.742141" transform="rotate(-0 47.88 253.742141)">100.1</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="128.79" y="249.975949" transform="rotate(-0 128.79 249.975949)">Mgas / block</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="296.275781" transform="rotate(-0 47.88 296.275781)">5,534</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="128.79" y="294.327949" transform="rotate(-0 128.79 294.327949)">storage writes / block</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="47.88" y="328.430981" transform="rotate(-0 47.88 328.430981)">16</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="128.79" y="326.483149" transform="rotate(-0 128.79 326.483149)">storage reads / block</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #737a84" x="47.88" y="343.262737" transform="rotate(-0 47.88 343.262737)">State-access sample: 504 blocks</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="193.924369" transform="rotate(-0 307.908 193.924369)">Average mainnet load</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6570" x="307.908" y="213.995316" transform="rotate(-0 307.908 213.995316)">12-second slots from 22 Oct</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0072b2" x="307.908" y="253.742141" transform="rotate(-0 307.908 253.742141)">95.8</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="388.818" y="249.975949" transform="rotate(-0 388.818 249.975949)">Mgas / block</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="296.275781" transform="rotate(-0 307.908 296.275781)">665</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="388.818" y="294.327949" transform="rotate(-0 388.818 294.327949)">storage writes / block</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="307.908" y="328.430981" transform="rotate(-0 307.908 328.430981)">404</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="388.818" y="326.483149" transform="rotate(-0 388.818 326.483149)">storage reads / block</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #737a84" x="307.908" y="343.262737" transform="rotate(-0 307.908 343.262737)">State-access sample: 528 blocks</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="193.924369" transform="rotate(-0 567.936 193.924369)">XEN load</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6570" x="567.936" y="213.995316" transform="rotate(-0 567.936 213.995316)">Load started 26 Oct, 11:09 UTC</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #b76b13" x="567.936" y="253.742141" transform="rotate(-0 567.936 253.742141)">106.3</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="648.846" y="249.975949" transform="rotate(-0 648.846 249.975949)">Mgas / block</text>
+   </g>
+   <g id="text_32">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="296.275781" transform="rotate(-0 567.936 296.275781)">1,057</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="648.846" y="294.327949" transform="rotate(-0 648.846 294.327949)">storage writes / block</text>
+   </g>
+   <g id="text_34">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="567.936" y="328.430981" transform="rotate(-0 567.936 328.430981)">1,106</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #30343b" x="648.846" y="326.483149" transform="rotate(-0 648.846 326.483149)">storage reads / block</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #737a84" x="567.936" y="343.262737" transform="rotate(-0 567.936 343.262737)">State-access sample: 508 blocks</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6570" x="33.93" y="404.1432" transform="rotate(-0 33.93 404.1432)">A similar gas total can produce very different tree-update work. Synthetic replay and XEN are stress workloads.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2b147e0d76">
+   <rect x="14.4" y="14.4" width="792.36" height="421.344"/>
+  </clipPath>
+ </defs>
+</svg>

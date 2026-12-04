@@ -115,67 +115,110 @@ def process_diagram(data: dict, output: Path) -> None:
     _save(fig, output, "01-migration-process")
 
 
+def workload_diagram(data: dict, output: Path) -> None:
+    """Summarize the chain eras and their measured state-access intensity."""
+    rows = {(r["chain"], r["period"]): r for r in data["workloads"]}
+    synthetic = rows[("devnet", "synthetic N+1→genesis")]
+    live = rows[("devnet", "live, before load")]
+    xen = rows[("devnet", "live, XEN load")]
+
+    fig, ax = plt.subplots(figsize=(14.2, 7.6))
+    ax.set(xlim=(0, 14.2), ylim=(0, 7.6))
+    ax.axis("off")
+    ax.text(.35, 7.25, "2  |  Live chain workload", fontsize=18, weight="bold")
+    ax.text(.35, 6.83,
+            f"Gas stayed near 100 Mgas while storage writes varied {synthetic['slot_writes']/live['slot_writes']:.1f}×",
+            fontsize=14, color="#30343B")
+
+    # The schematic timeline follows the visual structure of the rehearsal deck.
+    segments = [
+        (.35, 2.55, "mainnet history\nto 24.35M", "#65717E", "white"),
+        (2.98, 1.00, "bloat", "#C8CDD2", "#20242B"),
+        (4.06, 1.25, "anchor N\n24,453,558", "#ECF0F4", "#20242B"),
+        (5.39, 3.05, "synthetic replay\n50,400 prepared blocks", "#547B50", "white"),
+        (8.52, 2.80, "average mainnet load\nfrom 22 Oct", CLIENT_COLORS["geth"], "white"),
+        (11.40, 2.35, "XEN load\nfrom 26 Oct", "#B76B13", "white"),
+    ]
+    for x, w, label, face, text_color in segments:
+        patch = FancyBboxPatch((x, 5.58), w, .82,
+                               boxstyle="round,pad=0.02,rounding_size=0.08",
+                               facecolor=face, edgecolor="none")
+        ax.add_patch(patch)
+        ax.text(x + w/2, 5.99, label, ha="center", va="center", fontsize=10.5,
+                color=text_color, weight="bold", linespacing=1.25)
+    ax.text(13.75, 5.42, "schematic, not to scale", ha="right", va="top",
+            fontsize=8.5, color="#737A84")
+
+    def summary_panel(x, title, row, face, edge, block_label):
+        panel = FancyBboxPatch((x, 1.45), 4.18, 3.45,
+                               boxstyle="round,pad=0.06,rounding_size=0.12",
+                               facecolor=face, edgecolor=edge, linewidth=1.25)
+        ax.add_patch(panel)
+        ax.text(x + .25, 4.54, title, fontsize=13, weight="bold", color="#20242B", va="top")
+        ax.text(x + .25, 4.13, block_label, fontsize=9.5, color="#5B6570", va="top")
+        ax.text(x + .25, 3.40, f"{row['mgas']:.1f}", fontsize=25, weight="bold", color=edge, va="center")
+        ax.text(x + 1.70, 3.40, "Mgas / block", fontsize=10.5, color="#30343B", va="center")
+        ax.plot([x + .25, x + 3.93], [3.02, 3.02], color="#D9DDE3", linewidth=.9)
+        ax.text(x + .25, 2.60, f"{row['slot_writes']:,.0f}", fontsize=18, weight="bold", color="#20242B", va="center")
+        ax.text(x + 1.70, 2.60, "storage writes / block", fontsize=10.5, color="#30343B", va="center")
+        ax.text(x + .25, 2.02, f"{row['slot_reads']:,.0f}", fontsize=18, weight="bold", color="#20242B", va="center")
+        ax.text(x + 1.70, 2.02, "storage reads / block", fontsize=10.5, color="#30343B", va="center")
+        ax.text(x + .25, 1.63, f"State-access sample: {row['bal_samples']:,.0f} blocks",
+                fontsize=8.8, color="#737A84", va="bottom")
+
+    summary_panel(.35, "Synthetic replay", synthetic, "#EDF5EC", "#547B50", "N+1 to live-chain genesis")
+    summary_panel(5.01, "Average mainnet load", live, "#E5F2FA", CLIENT_COLORS["geth"], "12-second slots from 22 Oct")
+    summary_panel(9.67, "XEN load", xen, "#FCEBD9", "#B76B13", "Load started 26 Oct, 11:09 UTC")
+
+    ax.text(.35, .57,
+            "A similar gas total can produce very different tree-update work. Synthetic replay and XEN are stress workloads.",
+            fontsize=9.5, color="#5B6570")
+    _save(fig, output, "02-workload-summary")
+
+
 def _run_label(r):
     method = "self" if r.get("method") == "self" else "import"
     return f"{r['host']} · {r.get('cap_gib', '?')} GiB · {method}"
 
 
-def migration_times(data: dict, output: Path) -> None:
+def conversion_times(data: dict, output: Path) -> None:
     rows = [dict(r) for r in data["runs"] if r.get("method") in ("import", "self") and _finite(r.get("core_h"))]
     primary = [r for r in rows if r.get("primary", r.get("status") == "valid")]
-    secondary = [r for r in rows if not r.get("primary", r.get("status") == "valid")]
     client_order = {c: i for i, c in enumerate(CLIENT_COLORS)}
-    for group in (primary, secondary):
-        group.sort(key=lambda r: (client_order.get(r.get("client"), 9), r["host"], r.get("start") or ""))
-        for r in group:
-            source = str(r.get("synced_source") or "").lower()
-            r["endpoint_mark"] = "†" if "inferred" in source else ("‡" if "watch" in source else "")
-            r["display"] = (_run_label(r) if group is primary
-                            else f"{r['host']} · {r.get('status')} attempt")
-            r["total_h_plot"] = float(r["core_h"]) + (float(r["replay_h"]) if _finite(r.get("replay_h")) else 0)
-    fig, axes = plt.subplots(1, 2, figsize=(14, 7.0), gridspec_kw={"width_ratios": [1.6, 1], "wspace": .44})
-    for ax, group, title in zip(axes, (primary, secondary), ("Counted runs", "Historical attempts and reference")):
-        frame = pd.DataFrame(group)
-        order = frame["display"].tolist()
-        # Two Seaborn bars form a stack: total in a light tint, core overlaid.
-        palette_light = {c: _light(v) for c, v in CLIENT_COLORS.items()}
-        sns.barplot(data=frame, x="total_h_plot", y="display", hue="client", order=order,
-                    dodge=False, palette=palette_light, errorbar=None, legend=False, ax=ax, width=.67)
-        sns.barplot(data=frame, x="core_h", y="display", hue="client", order=order,
-                    dodge=False, palette=CLIENT_COLORS, errorbar=None, legend=False, ax=ax, width=.67)
-        largest = max(r["total_h_plot"] for r in group) if group else 1
-        ax.set(xlim=(0, largest * 1.29), ylabel="", xlabel="Hours since migration start", title=title)
-        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5))
-        ax.grid(axis="y", visible=False)
-        for i, r in enumerate(group):
-            if _finite(r.get("replay_h")):
-                text = f"{r['total_h_plot']:.2f} h{r['endpoint_mark']}"
-            else:
-                text = "no catch-up"
-            ax.text(r["total_h_plot"] + largest*.025, i, text, va="center", fontsize=9.5)
-            if r.get("status") != "valid":
-                for patch in ax.patches:
-                    if abs(patch.get_y() + patch.get_height()/2 - i) < .05:
-                        patch.set_hatch("///")
-            if r.get("status") == "reference":
-                ax.text(.02, i + .26, "old build", fontsize=8.5, color="#525963", transform=ax.get_yaxis_transform())
-        for label, r in zip(ax.get_yticklabels(), group):
-            label.set_color(_color(r["host"]))
-    axes[1].set_yticks(range(len(secondary)), [
-        ("besu-2 · old-build reference" if r.get("status") == "reference"
-         else f"{r['host']} · {r.get('status')} attempt") for r in secondary], fontsize=10)
-    axes[0].legend(handles=[Patch(facecolor="#5B6570", label="Core, including run-specific verification"),
-                           Patch(facecolor="#C8CDD2", label="BAL replay")],
-                   loc="lower left", bbox_to_anchor=(0, 1.01), frameon=False, fontsize=9.5)
-    fig.suptitle("2  |  A newer anchor can save more replay time than a faster import", fontsize=16, weight="bold", x=.03, ha="left", y=.99)
-    fig.text(.03, .025, "Both axes start at zero. Scales differ. Waiting, snapshot production and transfer are excluded. Unfinished attempts show only the core window.\n"
-             "† Inferred catch-up. ‡ First caught-up monitor observation (upper bound). Hatched bars distinguish attempts and the old-build reference.", fontsize=10, linespacing=1.5)
-    fig.subplots_adjust(top=.82, bottom=.17, left=.21, right=.95)
-    _save(fig, output, "02-migration-times")
+    primary.sort(key=lambda r: (client_order.get(r.get("client"), 9), r["host"], r.get("start") or ""))
+    for r in primary:
+        r["display"] = _run_label(r)
+        r["total_h_plot"] = float(r["core_h"]) + (float(r["replay_h"]) if _finite(r.get("replay_h")) else 0)
+
+    fig, ax = plt.subplots(figsize=(10, 7.0))
+    frame = pd.DataFrame(primary)
+    order = frame["display"].tolist()
+    # Two Seaborn bars form a stack: total in a light tint, build time overlaid.
+    palette_light = {c: _light(v) for c, v in CLIENT_COLORS.items()}
+    sns.barplot(data=frame, x="total_h_plot", y="display", hue="client", order=order,
+                dodge=False, palette=palette_light, errorbar=None, legend=False, ax=ax, width=.67)
+    sns.barplot(data=frame, x="core_h", y="display", hue="client", order=order,
+                dodge=False, palette=CLIENT_COLORS, errorbar=None, legend=False, ax=ax, width=.67)
+    largest = max(r["total_h_plot"] for r in primary)
+    ax.set(xlim=(0, largest * 1.20), ylabel="", xlabel="Hours since conversion start")
+    ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5))
+    ax.grid(axis="y", visible=False)
+    for i, r in enumerate(primary):
+        text = f"{r['total_h_plot']:.2f} h" if _finite(r.get("replay_h")) else "no catch-up"
+        ax.text(r["total_h_plot"] + largest*.025, i, text, va="center", fontsize=9.5)
+    for label, r in zip(ax.get_yticklabels(), primary):
+        label.set_color(_color(r["host"]))
+    ax.legend(handles=[Patch(facecolor="#5B6570", label="Build, including run-specific verification"),
+                       Patch(facecolor="#C8CDD2", label="BAL replay")],
+              loc="lower left", bbox_to_anchor=(0, 1.01), frameon=False, fontsize=9.5)
+    fig.suptitle("3  |  A newer anchor can save more replay time than a faster import", fontsize=16, weight="bold", x=.03, ha="left", y=.99)
+    fig.text(.03, .025, "The axis starts at zero. Waiting, snapshot production and transfer are excluded.", fontsize=10)
+    fig.subplots_adjust(top=.82, bottom=.17, left=.29, right=.96)
+    _save(fig, output, "03-conversion-times")
 
 
-PHASE_ORDER = ["MPT only", "Core migration", "BAL replay", "Dual tree", "Failed attempt", "Erigon attempt", "Shadow stopped", "Activation (first hour)", "Post-fork / recovery"]
-PHASE_SHORT = {"MPT only": "MPT", "Core migration": "Core", "BAL replay": "Replay", "Dual tree": "Dual", "Failed attempt": "Failed", "Erigon attempt": "Attempt", "Shadow stopped": "Stopped", "Activation (first hour)": "Fork 1h", "Post-fork / recovery": "Post-fork"}
+PHASE_ORDER = ["MPT only", "Build", "BAL replay", "Dual tree", "Failed attempt", "Erigon attempt", "Shadow stopped", "Activation (first hour)", "Post-fork / recovery"]
+PHASE_SHORT = {"MPT only": "MPT", "Build": "Build", "BAL replay": "Replay", "Dual tree": "Dual", "Failed attempt": "Failed", "Erigon attempt": "Attempt", "Shadow stopped": "Stopped", "Activation (first hour)": "Fork 1h", "Post-fork / recovery": "Post-fork"}
 
 
 def validation_times(data: dict, output: Path) -> None:
@@ -229,7 +272,7 @@ def validation_times(data: dict, output: Path) -> None:
                Line2D([], [], marker="o", linestyle="", markerfacecolor="#46515D", color="#46515D", label="All VALID blocks"),
                Line2D([], [], marker="o", linestyle="", markerfacecolor="white", color="#46515D", label="VALID, ≥50 Mgas")]
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.10, .974), ncol=2, frameon=False, fontsize=13)
-    fig.suptitle("3  |  Live validation during migration", fontsize=19, weight="bold", x=.10, ha="left", y=.995)
+    fig.suptitle("4  |  Live validation during migration", fontsize=19, weight="bold", x=.10, ha="left", y=.995)
     fig.text(.10, .010, "Logarithmic y-axis. Labels: phase, workload, build, then VALID counts\n"
              "for all blocks and ≥50 Mgas blocks (last two rows). Non-VALID replies excluded.\n"
              "Each phase and workload uses the build with the most first responses.\n"
@@ -237,7 +280,7 @@ def validation_times(data: dict, output: Path) -> None:
              "Engine API time differs from propagation. Workload and build differences\n"
              "prevent a causal estimate of dual-tree overhead.", fontsize=12.5, linespacing=1.35)
     fig.subplots_adjust(left=.12, right=.985, top=.925, bottom=.12, hspace=1.25)
-    _save(fig, output, "03-validation-times")
+    _save(fig, output, "04-validation-times")
 
 
 def _series_line(ax, frame: pd.DataFrame, key: str, *, color, linestyle="-", linewidth=1.0, drawstyle="default"):
@@ -311,17 +354,17 @@ def resource_series(data: dict, output: Path) -> None:
                Line2D([], [], color="#8B929B", label="Host busy cores"),
                Line2D([], [], color="#525B66", linestyle="--", label="EL RSS"),
                Line2D([], [], color="#30343B", linestyle=":", label="EL CPU quota / memory cap"),
-               Patch(facecolor="#C9DEEB", label="Core (darker) / replay (lighter)"),
+               Patch(facecolor="#C9DEEB", label="Build (darker) / replay (lighter)"),
                Line2D([], [], color="#B92828", linestyle="--", label="Activation"),
                Line2D([], [], color="#B92828", marker="|", linestyle="", label="Recorded incident")]
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.075, .974), ncol=2, frameon=False, fontsize=12)
-    fig.suptitle("4  |  Resources and incidents during the rehearsal", fontsize=18, weight="bold", x=.075, ha="left", y=.995)
+    fig.suptitle("5  |  Resources and incidents during the rehearsal", fontsize=18, weight="bold", x=.075, ha="left", y=.995)
     fig.text(.075, .010, "UTC. CPU uses 10-minute means. Memory uses 10-minute peaks. Gaps stay visible.\n"
              "All hosts have 16 vCPU. Initial EL limits: 8 cores and 16/32 GiB.\n"
              "Dynamic cap traces include later changes. Cgroup usage includes more than RSS.\n"
              "Red ticks mark OOM, JVM, crash or shadow-stop events. See incident records.\n"
              "Grey vertical line: XEN onset. Erigon’s initial construction is undocumented.", fontsize=12, linespacing=1.4)
-    _save(fig, output, "04-resources")
+    _save(fig, output, "05-resources")
 
 
 def disk_space(data: dict, output: Path) -> None:
@@ -358,7 +401,7 @@ def disk_space(data: dict, output: Path) -> None:
         else:
             inputs.text(2, i, "unavailable", va="center", fontsize=9.5, color="#737A84")
     ax.set(xlabel="Datadir size (GiB)", ylabel="", title="Datadir baseline + measured peak increase")
-    inputs.set(xlabel="Input mount size (GiB)", ylabel="", title="Migration inputs (separate)")
+    inputs.set(xlabel="Input mount size (GiB)", ylabel="", title="Conversion inputs (separate)")
     ax.set_xlim(0, max(float(r["peak_gib"]) for r in rows) * 1.30)
     inputs.set_xlim(0, max([float(r["input_peak_gib"]) for r in rows if _finite(r.get("input_peak_gib"))] + [1]) * 1.25)
     inputs.tick_params(axis="y", left=False, labelleft=False)
@@ -370,18 +413,18 @@ def disk_space(data: dict, output: Path) -> None:
     ax.legend(handles=[Patch(facecolor="#5B6570", label="Last datadir measurement before run start"),
                        Patch(facecolor="#C8CDD2", label="Additional size at measured run peak")],
               loc="lower left", bbox_to_anchor=(0, 1.03), frameon=False, fontsize=9.5)
-    fig.suptitle("5  |  Disk requirements extend beyond the converted tree", fontsize=16, weight="bold", x=.025, ha="left", y=.99)
-    fig.text(.025, .025, "Run window: migration start through recorded catch-up. Labels are measured peak (increase over pre-run baseline), rounded to GiB.\n"
+    fig.suptitle("6  |  Disk requirements extend beyond the converted tree", fontsize=16, weight="bold", x=.025, ha="left", y=.99)
+    fig.text(.025, .025, "Run window: conversion start through recorded catch-up. Labels are measured peak (increase over pre-run baseline), rounded to GiB.\n"
              "Input and datadir peaks can occur at different times. Datadir updates are about 30 minutes apart. Brief peaks may be missed.\n"
              "These are observed used bytes, not a provisioning minimum. Post-fork cleanup is reported separately.", fontsize=10, linespacing=1.45)
     fig.subplots_adjust(left=.225, right=.98, bottom=.18, top=.81)
-    _save(fig, output, "05-disk-space")
+    _save(fig, output, "06-disk-space")
 
 
 def generate_figures(data: dict, output: Path) -> list[str]:
     """Generate every numbered figure in the post from the common analysis."""
     style()
-    for plot in (process_diagram, migration_times, validation_times, resource_series, disk_space):
+    for plot in (process_diagram, workload_diagram, conversion_times, validation_times, resource_series, disk_space):
         plot(data, output)
     return [p.name for p in sorted(output.glob("*.png"))]
 

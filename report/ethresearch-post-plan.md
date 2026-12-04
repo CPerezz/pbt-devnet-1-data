@@ -24,7 +24,7 @@ Use [the rehearsal report in PR #9](https://github.com/CPerezz/pbt-website/pull/
 
 Start with the practical question: can nodes prepare a complete PBT, catch up, and switch commitments while continuing to process live blocks, and what resources does this require?
 
-Introduce `pbt-devnet-1` (`glamsterdam-pbt-1`) as one nine-node rehearsal observed on 22–30 October 2026. Briefly state the scope: four execution clients, two migration routes, dual-tree operation, and fork activation. Populate three or four quantitative takeaways after validating the analysis: time to the head, live processing during conversion and dual-tree operation, resource requirements, and activation/recovery. Put incidents alongside completion results so that eventual success does not imply uninterrupted operation.
+Introduce `pbt-devnet-1` (`glamsterdam-pbt-1`) as one nine-node rehearsal observed on 22–30 October 2026. Briefly state the scope: four execution clients, two conversion routes, dual-tree operation, and fork activation. Populate three or four quantitative takeaways after validating the analysis: conversion time to the head, live processing during conversion and dual-tree operation, resource requirements, and activation/recovery. Put incidents alongside completion results so that eventual success does not imply uninterrupted operation.
 
 ### 1. What is PBT, and how does offline migration work?
 
@@ -67,40 +67,40 @@ Use a compact setup table and a workload paragraph. Facts already documented in 
 - EL memory caps: 16 GiB on geth-1/geth-3/nethermind-1/besu-1/erigon-2; 32 GiB on geth-2/nethermind-2/besu-2/erigon-1. Besu heap settings are 8/24 GiB respectively.
 - Imports at N = 24,453,558; self-conversion anchors at 24,503,830 (Geth), 24,534,182 (Nethermind), and 24,535,469 (Besu).
 - At N: approximately 355.19 million accounts, 1.82 billion storage slots, and 3.55 billion PBT leaves.
-- Mainnet history through block 24,350,000, followed by synthetic state growth. The synthetic replay window N+1 through 24,503,958 contains 50,400 blocks, approximately 100 Mgas and 5,500 storage writes per block.
+- Mainnet history through block 24,350,000, followed by bloat created for earlier Glamsterdam benchmarking. This bloat predated the migration rehearsal and was not created specifically for it. The synthetic replay window N+1 through 24,503,958 contains 50,400 blocks, approximately 100 Mgas and 5,500 storage writes per block.
 - Live chain starts at block 24,503,959, with CL genesis on 22 October at 09:00 UTC and 12-second slots. XEN-style load begins at block 24,530,322 on 26 October at 11:09 UTC.
 - PBT activation is 29 October at 09:00 UTC. The last chain block is 24,558,379 on 30 October at 14:11:48 UTC; telemetry continues later.
 
-Report measured transactions/block, gas/block, storage writes and reads for each workload era. Explain why gas alone does not describe tree-update work. Compare with the mainnet reference windows without calling the synthetic history or XEN stress representative mainnet traffic.
+Report measured transactions/block, gas/block, storage writes and reads for the replay window, average mainnet load and XEN load. Explain why gas alone does not describe tree-update work. Do not compare these Glamsterdam workloads, which target a 200 Mgas limit, with mainnet windows operating under the Osaka 60 Mgas limit.
 
 Verify load-generator settings, gas limit, validator distribution and client flags against configuration records; do not infer configured transaction arrival rates from included transactions or filtered log volume. The report links the original deployment at revision `ffa525d66772c9e80dfa44b664a7d29da9d828b3` of [ethpandaops/glamsterdam-devnets](https://github.com/ethpandaops/glamsterdam-devnets/tree/ffa525d66772c9e80dfa44b664a7d29da9d828b3), including the `pbt-1` inventory, metadata and Spamoor configuration.
 
 **Table 1:** node, client/build, EL cap, method, anchor and interventions. **Table 2:** workload eras with sample counts and state-access intensity.
 
-### 4. How long did migration take?
+### 4. How long did PBT conversion take?
 
 Define the clocks before comparing runs:
 
-- Waiting time: deployment to migration start.
-- Core time: migration start to completed tree, including the verification performed by that run.
+- Waiting time: deployment to conversion start.
+- Build time: conversion start to completed tree, including the verification performed by that run.
 - Replay time: completed tree to caught up with the moving head.
-- Total migration time: core plus replay; deployment-to-head also includes waiting.
+- Total conversion time: build plus replay; deployment-to-head also includes waiting.
 
 Compare self-conversion with import within each client first, then discuss the 16/32 GiB import runs. Include anchor height, build and completion evidence in the supporting table. Explain how snapshot age and the much heavier synthetic replay window can outweigh a faster import phase. Self-conversion uses later anchors and sometimes different builds, so differences cannot be attributed solely to method.
 
-**Figure 2:** stacked core and replay times per counted run, with verification phases shown separately where useful. Label inferred or upper-bound catch-up endpoints. Keep old-build reference runs and failed/superseded attempts visibly distinct from the primary comparison.
+**Figure 3:** stacked build and replay times per counted conversion run, with verification phases shown separately where useful. Label inferred or upper-bound catch-up endpoints. Keep old-build reference runs and failed/superseded attempts visibly distinct from the primary comparison.
 
 Discuss construction versus verification costs using the phase ledger; avoid assuming all implementations perform identical checks. Treat Erigon as a dual-tree observation, since the archive lacks a documented initial construction history for erigon-1.
 
-Optional appendix: anchor-age scenarios using `j2_projection`, with explicit replay-rate assumptions and sensitivity to synthetic versus live replay. These are modelled scenarios, not measured mainnet migration times. Snapshot production, distribution and download time must be identified as included or excluded from each reported clock.
+Optional appendix: anchor-age scenarios using `j2_projection`, with explicit replay-rate assumptions and sensitivity to synthetic versus live replay. These are modelled scenarios, not measured mainnet conversion times. Snapshot production, distribution and download time must be identified as included or excluded from each reported clock.
 
 ### 5. How did block processing behave during conversion and dual-tree operation?
 
-Compare pre-fork MPT-only, core migration, BAL replay and caught-up dual-tree intervals per node. Split dual-tree operation before and after the XEN load. Keep fork and recovery periods separate.
+Compare pre-fork MPT-only, build, BAL replay and caught-up dual-tree intervals per node. Split dual-tree operation before and after the XEN load. Keep fork and recovery periods separate.
 
 Use successful `engine_newPayload` processing times (VALID), median/p95/p99, sample counts and aggregate Mgas/s. Report SYNCING/ACCEPTED/INVALID responses and downtime separately: a quick non-VALID response is not fast block validation. Compare similar gas and state-access workloads; show all-block results and a clearly labelled large-block subset (the linked report uses at least 50 Mgas).
 
-**Figure 3:** per-node median and p95 processing times across phases and workloads. If no comparable MPT-only baseline exists, report observed dual-tree performance without claiming a causal percentage overhead. Explain that Engine API response time differs from end-to-end propagation and slot performance.
+**Figure 4:** per-node median and p95 processing times across phases and workloads. If no comparable MPT-only baseline exists, report observed dual-tree performance without claiming a causal percentage overhead. Explain that Engine API response time differs from end-to-end propagation and slot performance.
 
 ### 6. What resources did migration require?
 
@@ -108,11 +108,11 @@ Organise this section around the questions an operator needs answered:
 
 - **CPU:** mean/p95 EL cores during construction, verification, replay and dual-tree processing. Show host busy cores separately; use pressure and phase activity to discuss possible bottlenecks.
 - **Memory:** peak/p95 RSS, working set/cache, cgroup usage relative to the cap, and OOM events. RSS headroom alone does not measure distance to a cgroup OOM. Separate JVM heap failures from cgroup kills and host memory availability.
-- **Disk:** baseline and peak datadir size, additional space, migration input files, minimum free space, read/write volume and throughput, IOPS and IO pressure. Distinguish physical device traffic from EL-only traffic. Show post-fork cleanup separately.
+- **Disk:** baseline and peak datadir size, additional space, conversion input files, minimum free space, read/write volume and throughput, IOPS and IO pressure. Distinguish physical device traffic from EL-only traffic. Show post-fork cleanup separately.
 
-**Figure 4:** aligned CPU and memory time series with migration/replay boundaries and incidents. **Figure 5:** baseline datadir plus peak extra usage per run, with input files listed separately. A compact table should give the exact resource summaries and coverage.
+**Figure 5:** aligned CPU and memory time series with conversion/replay boundaries and incidents. **Figure 6:** baseline datadir plus peak extra usage per run, with input files listed separately. A compact table should give the exact resource summaries and coverage.
 
-Base disk growth on a clearly defined pre-run measurement and run peak. Do not equate the existing core-window scratch metric with total temporary disk needs. Datadir samples are roughly 30 minutes apart, so measured peaks may miss brief spikes.
+Base disk growth on a clearly defined pre-run measurement and run peak. Do not equate the existing build-window scratch metric with total temporary disk needs. Datadir samples are roughly 30 minutes apart, so measured peaks may miss brief spikes.
 
 ## Repository deliverables and reproducible plotting
 
@@ -130,7 +130,7 @@ report/
 └── figures/                  # generated numbered PNGs, plus SVG versions
 ```
 
-`post.md` is the complete post intended for ethresearch, retaining the writing approach above. Embed plots with relative links such as `![Migration core and replay times](figures/02-migration-times.png)` and explain units, filters and uncertainty in captions or adjacent prose. Keep comparison tables directly in the Markdown. The existing `data/` archive supplies the inputs; calculate summaries in memory without separate report queries or tables folders.
+`post.md` is the complete post intended for ethresearch, retaining the writing approach above. Embed plots with relative links such as `![PBT conversion build and replay times](figures/03-conversion-times.png)` and explain units, filters and uncertainty in captions or adjacent prose. Keep comparison tables directly in the Markdown. The existing `data/` archive supplies the inputs; calculate summaries in memory without separate report queries or tables folders.
 
 Implement the plotting pipeline in Python using DuckDB for archive queries and Seaborn for statistical plots and shared visual styling. Use the underlying Matplotlib API only where needed for annotations, layout, saving figures or the process diagram. Generate Figure 1's process diagram in Python too, so all numbered figures can be recreated from source. Keep consistent client colours, readable labels and sizing, UTC time axes, and visible gaps in time series. Produce PNGs suitable for ethresearch uploads and SVGs for later editing or export. Commit both the code and the figures referenced by the post.
 

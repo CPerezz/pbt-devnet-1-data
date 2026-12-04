@@ -10,8 +10,8 @@ Resource summaries use the original 30-second samples. Physical vda byte rates
 are integrated only over positive consecutive grid intervals <=60 seconds, with
 no extrapolation across outages. Time series retain an explicit ten-minute grid
 and NULLs. Datadir baseline is the latest non-null measurement strictly before
-migration start, at most two hours old; peaks cover start through caught-up time,
-so they include replay, unlike the archive's core-window scratch-space metric.
+conversion start, at most two hours old; peaks cover start through caught-up time,
+so they include replay, unlike the archive's build-window scratch-space metric.
 """
 from __future__ import annotations
 
@@ -139,7 +139,7 @@ def _prepare_intervals(con):
             CASE WHEN s.t0>=TIMESTAMPTZ '{FORK}'+INTERVAL 1 HOUR THEN 'Post-fork / recovery'
                  WHEN s.t0>=TIMESTAMPTZ '{FORK}' THEN 'Activation (first hour)'
                  WHEN clean_state LIKE 'MPT only%' THEN 'MPT only'
-                 WHEN clean_state='migrating' THEN 'Core migration'
+                 WHEN clean_state='migrating' THEN 'Build'
                  WHEN clean_state='failed attempt' THEN 'Failed attempt'
                  WHEN clean_state='replay' THEN 'BAL replay'
                  WHEN clean_state IN ('synced','dual (hex+bin)') THEN 'Dual tree'
@@ -194,7 +194,7 @@ def _migration_latency(con):
     """
     return _records(con, f"""WITH selected AS (
         SELECT * FROM tagged_observations WHERE observation='valid' AND np_ms>=0
-            AND phase IN ('Core migration','BAL replay','Dual tree')
+            AND phase IN ('Build','BAL replay','Dual tree')
             AND t<TIMESTAMPTZ '{FORK}'), expanded AS (
         SELECT *,'all' AS subset FROM selected
         UNION ALL SELECT *,'large' AS subset FROM selected WHERE gas_used>=50000000)

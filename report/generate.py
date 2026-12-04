@@ -38,19 +38,13 @@ def build_label(value):
 def report_tables(data):
     """All table cells are taken from the same calculations as the figures."""
     tables = {}
-    runs = [r for r in data["runs"] if r["status"] in ("valid", "reference") and r["method"] in ("import", "self")]
-    tables["runs"] = table(
-        ["Run (EL GiB)", "Build / anchor", "Core h", "Replay h", "Total h", "Head evidence"],
-        [[f'{r["run_id"]} ({r["cap_gib"]})' + (" [old build]" if r["status"] == "reference" else ""),
-          f'{r["build"]} / {int(r["anchor_block"]):,}', number(r["core_h"]), number(r["replay_h"]), number(r["total_h"]),
-          r.get("endpoint_kind", "unobserved")]
-         for r in runs])
     tables["workloads"] = table(
         ["Window", "Gas/tx block samples", "State-access samples", "Mgas/block", "Tx/block", "Storage writes/block", "Storage reads/block"],
-        [[("Mainnet " if r["chain"] == "mainnet" else "") + r["period"],
+        [["average mainnet load" if r["period"] == "live, before load" else r["period"],
           number(r["blocks"], 0), number(r["bal_samples"], 0), number(r["mgas"], 2),
           number(r["txs"], 1), number(r["slot_writes"], 1), number(r["slot_reads"], 1)]
-         for r in data["workloads"] if r["period"] != "bloat (pre-anchor)"])
+         for r in data["workloads"]
+         if r["chain"] == "devnet" and r["period"] != "bloat (pre-anchor)"])
     resource_rows = [r for r in data["disk"] if r["status"] == "valid"]
     tables["resources"] = table(
         ["Run", "EL cores mean/p95", "Host cores mean/p95", "RSS p95/peak GiB", "Usage peak GiB", "CPU/memory coverage"],
@@ -86,14 +80,15 @@ def report_tables(data):
 
 
 def update_tables(post, tables):
+    """Refresh generated Markdown tables without adding HTML comments."""
     content = post.read_text()
     for name, value in tables.items():
-        start, end = f"<!-- table:{name} -->", f"<!-- /table:{name} -->"
-        pattern = re.escape(start) + r".*?" + re.escape(end)
-        if start in content:
-            content, count = re.subn(pattern, lambda _: start + "\n\n" + value + "\n\n" + end, content, flags=re.S)
+        header = value.splitlines()[0]
+        pattern = r"(?m)^" + re.escape(header) + r"\n(?:^\|.*\|(?:\n|$))+"
+        if re.search(pattern, content):
+            content, count = re.subn(pattern, lambda _: value + "\n", content)
             if count != 1:
-                raise ValueError(f"Expected one table block for {name}, got {count}")
+                raise ValueError(f"Expected one table with header {header!r}, got {count}")
     post.write_text(content)
 
 
@@ -121,7 +116,7 @@ def validate(data, post):
     content = post.read_text()
     links = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", content)
     local = [link for link in links if not re.match(r"https?://", link)]
-    assert len(local) == 5, f"Expected five numbered figures, found {len(local)}"
+    assert len(local) == 6, f"Expected six local figures, found {len(local)}"
     for link in local:
         path = post.parent / link
         assert path.is_file(), f"Missing figure: {path}"
@@ -146,7 +141,7 @@ def main():
     digest = hashlib.sha256(encoded.encode()).hexdigest()
     if args.summary:
         args.summary.resolve().write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
-    print(f"Generated five figures (PNG + SVG); validated post links and numerical invariants.")
+    print(f"Generated six figures (PNG + SVG); validated post links and numerical invariants.")
     print(f"Analysis SHA-256: {digest}")
 
 

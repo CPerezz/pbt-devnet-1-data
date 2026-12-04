@@ -522,14 +522,14 @@ L 942.66 434.304
     <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="903.424736" y="418.627773" transform="rotate(-0 903.424736 418.627773)">163</text>
    </g>
    <g id="text_43">
-    <text style="font-weight: 700; font-size: 11.04px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #20242b" x="836.763896" y="101.712" transform="rotate(-0 836.763896 101.712)">Migration inputs (separate)</text>
+    <text style="font-weight: 700; font-size: 11.04px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #20242b" x="836.763896" y="101.712" transform="rotate(-0 836.763896 101.712)">Conversion inputs (separate)</text>
    </g>
   </g>
   <g id="text_44">
-   <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="14.4" y="26.6275" transform="rotate(-0 14.4 26.6275)">5  |  Disk requirements extend beyond the converted tree</text>
+   <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="14.4" y="26.6275" transform="rotate(-0 14.4 26.6275)">6  |  Disk requirements extend beyond the converted tree</text>
   </g>
   <g id="text_45">
-   <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(14.4 485.656)">Run window: migration start through recorded catch-up. Labels are measured peak (increase over pre-run baseline), rounded to GiB.</text>
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(14.4 485.656)">Run window: conversion start through recorded catch-up. Labels are measured peak (increase over pre-run baseline), rounded to GiB.</text>
    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(14.4 500.156)">Input and datadir peaks can occur at different times. Datadir updates are about 30 minutes apart. Brief peaks may be missed.</text>
    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(14.4 514.656)">These are observed used bytes, not a provisioning minimum. Post-fork cleanup is reported separately.</text>
   </g>

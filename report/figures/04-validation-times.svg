@@ -48,11 +48,11 @@ z
     </g>
     <g id="xtick_2">
      <g id="text_2">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(213.701763 259.553096)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(203.498013 273.95544)">pre-XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(202.838013 288.358721)">84a12ef</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 302.761065)">614</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 317.163409)">496</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(212.527076 259.554034)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(203.498013 273.956377)">pre-XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(202.838013 288.359659)">84a12ef</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 302.762002)">614</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 317.164346)">496</text>
      </g>
     </g>
     <g id="xtick_3">
@@ -425,11 +425,11 @@ z
     </g>
     <g id="xtick_9">
      <g id="text_13">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(238.168906 451.736254)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(227.965156 466.138598)">pre-XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(227.305156 480.541879)">84a12ef</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 494.944223)">603</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 509.346567)">586</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(236.994219 451.737192)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(227.965156 466.139535)">pre-XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(227.305156 480.542817)">84a12ef</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 494.94516)">603</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 509.347504)">586</text>
      </g>
     </g>
     <g id="xtick_10">
@@ -743,11 +743,11 @@ z
     </g>
     <g id="xtick_15">
      <g id="text_23">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(213.701763 643.919412)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(203.498013 658.321756)">pre-XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(202.838013 672.725037)">84a12ef</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 687.127381)">695</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 701.529725)">656</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(212.527076 643.92035)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(203.498013 658.322693)">pre-XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(202.838013 672.725975)">84a12ef</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 687.128318)">695</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 701.530662)">656</text>
      </g>
     </g>
     <g id="xtick_16">
@@ -1080,20 +1080,20 @@ z
     </g>
     <g id="xtick_22">
      <g id="text_34">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(169.660906 836.10257)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(159.457156 850.504914)">pre-XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(156.951219 864.907257)">713979e</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(172.095594 879.309601)">499</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(172.095594 893.711945)">477</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(168.486219 836.103507)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(159.457156 850.505851)">pre-XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(156.951219 864.908195)">713979e</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(172.095594 879.310539)">499</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(172.095594 893.712882)">477</text>
      </g>
     </g>
     <g id="xtick_23">
      <g id="text_35">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(238.168906 836.10257)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(239.666094 850.504914)">XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(227.055781 864.908195)">3f29bb5</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(234.879219 879.310539)">1,334</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 893.712882)">727</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(236.994219 836.103507)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(239.666094 850.505851)">XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(227.055781 864.909132)">3f29bb5</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(234.879219 879.311476)">1,334</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 893.71382)">727</text>
      </g>
     </g>
     <g id="xtick_24">
@@ -1514,11 +1514,11 @@ z
     </g>
     <g id="xtick_32">
      <g id="text_48">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(213.701763 1028.285728)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(203.498013 1042.688072)">pre-XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(202.697388 1057.091353)">f4e2951</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 1071.493697)">942</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 1085.89604)">923</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(212.527076 1028.286665)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(203.498013 1042.689009)">pre-XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(202.697388 1057.09229)">f4e2951</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 1071.494634)">942</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 1085.896978)">923</text>
      </g>
     </g>
     <g id="xtick_33">
@@ -1851,20 +1851,20 @@ z
     </g>
     <g id="xtick_39">
      <g id="text_59">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(169.660906 1220.468886)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(159.457156 1234.871229)">pre-XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(156.966219 1249.273573)">39377a2</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(172.095594 1263.675917)">935</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(172.095594 1278.078261)">815</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(168.486219 1220.469823)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(159.457156 1234.872167)">pre-XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(156.966219 1249.274511)">39377a2</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(172.095594 1263.676854)">935</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(172.095594 1278.079198)">815</text>
      </g>
     </g>
     <g id="xtick_40">
      <g id="text_60">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(238.168906 1220.468886)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(239.666094 1234.871229)">XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(226.370469 1249.273573)">cc56425</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 1263.675917)">794</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 1278.078261)">433</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(236.994219 1220.469823)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(239.666094 1234.872167)">XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(226.370469 1249.274511)">cc56425</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 1263.676854)">794</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(240.603594 1278.079198)">433</text>
      </g>
     </g>
     <g id="xtick_41">
@@ -2285,11 +2285,11 @@ z
     </g>
     <g id="xtick_49">
      <g id="text_73">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(213.701763 1412.652044)">Core</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(203.498013 1427.054387)">pre-XEN</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(201.007076 1441.456731)">39377a2</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 1455.859075)">836</text>
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 1470.261419)">817</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(212.527076 1412.652981)">Build</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(203.498013 1427.055325)">pre-XEN</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(201.007076 1441.457669)">39377a2</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 1455.860012)">836</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #262626" transform="translate(216.136451 1470.262356)">817</text>
      </g>
     </g>
     <g id="xtick_50">
@@ -3259,7 +3259,7 @@ L 765.866094 1778.4
    </g>
   </g>
   <g id="text_102">
-   <text style="font-weight: 700; font-size: 19px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="64.946094" y="28.920156" transform="rotate(-0 64.946094 28.920156)">3  |  Live validation during migration</text>
+   <text style="font-weight: 700; font-size: 19px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #20242b" x="64.946094" y="28.920156" transform="rotate(-0 64.946094 28.920156)">4  |  Live validation during migration</text>
   </g>
   <g id="text_103">
    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #20242b" transform="translate(64.946094 1915.785)">Logarithmic y-axis. Labels: phase, workload, build, then VALID counts</text>
