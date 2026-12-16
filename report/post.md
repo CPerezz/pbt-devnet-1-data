@@ -2,9 +2,9 @@
 
 Work is underway to replace Ethereum’s Merkle-Patricia trie (MPT) with the Partitioned Binary Tree (PBT). The new structure described in [EIP-8297](https://eips.ethereum.org/EIPS/eip-8297) aims to reduce state proof sizes and make future upgrades easier. However, this change requires a state migration. All the existing accounts, storage and code must be moved to the new tree.
 
-For this, we propose the offline migration specified in [EIP-8347](https://github.com/ethereum/EIPs/blob/66daa41124581e4e839e89d71eb06b6cd4b1f9b8/EIPS/eip-8347.md). While a node builds the PBT tree, the chain continues producing blocks and validating them against the MPT. The node must apply those changes to the new tree and catch up with the head. It then maintains both trees until the new commitment becomes active. This is where the "offline" concept comes from. The node keeps using the MPT as normal, while maintaining the PBT offline.
+For this, we propose the offline migration specified in [EIP-8347](https://eips.ethereum.org/EIPS/eip-8347). While a node builds the PBT tree, the chain continues producing blocks and validating them against the MPT. The node must apply those changes to the new tree and catch up with the head. It then maintains both trees until the new commitment becomes active. This is where the "offline" concept comes from. The node keeps using the MPT as normal, while maintaining the PBT offline.
 
-In this report, we analyze a devnet that ran from 22 to 30 October 2026. It used the Glamsterdam spec and state derived from mainnet. The devnet included four execution clients: Geth, Besu, Nethermind and Erigon. We tested two ways of preparing the new tree, followed by a long period of dual-tree processing. The results and figures can be [reproduced from this repository](README.md).
+In this report, we analyze a devnet that ran from 22 to 30 October 2026. It used the Glamsterdam spec and state derived from mainnet. The devnet included four execution clients: Geth, Besu, Nethermind and Erigon. We tested two ways of preparing the new tree, followed by a long period of dual-tree processing. The results and figures can be [reproduced from this repository](https://github.com/CPerezz/pbt-devnet-1-data/blob/main/report/README.md).
 
 ### TL;DR
 
@@ -16,7 +16,7 @@ This rehearsal showed that **migrating to PBT is feasible on mainnet**, even for
 
 ## How does offline migration work?
 
-The Partitioned Binary Tree (PBT) replaces Ethereum’s Merkle-Patricia trie (MPT) with a binary tree containing accounts, storage and chunked code. The layout aims to reduce witness sizes and proving costs. [EIP-8297](https://github.com/ethereum/EIPs/blob/57474d392627f777d41ac2140a82d7208b9c262f/EIPS/eip-8297.md) describes the tree, while [EIP-8347](https://github.com/ethereum/EIPs/blob/66daa41124581e4e839e89d71eb06b6cd4b1f9b8/EIPS/eip-8347.md) describes the migration.
+The Partitioned Binary Tree (PBT) replaces Ethereum’s Merkle-Patricia trie (MPT) with a binary tree containing accounts, storage and chunked code. The layout aims to reduce witness sizes and proving costs. [EIP-8297](https://eips.ethereum.org/EIPS/eip-8297) describes the tree, while [EIP-8347](https://eips.ethereum.org/EIPS/eip-8347) describes the migration.
 
 The migration starts from a finalized anchor block whose MPT commitment is already known. The node then goes through the following steps:
 
@@ -26,7 +26,7 @@ The migration starts from a finalized anchor block whose MPT commitment is alrea
 4. **Maintain both trees.** Once PBT reaches the head, update both trees and compare shadow PBT roots across clients. MPT continues to be used for block validation until the fork.
 5. **Activate PBT.** Switch the canonical commitment at the fork. Retain MPT until finalization so the node can handle a reorg across activation.
 
-![Live processing alongside PBT preparation and activation](figures/01-migration-process.png)
+![Live processing alongside PBT preparation and activation](https://raw.githubusercontent.com/CPerezz/pbt-devnet-1-data/main/report/figures/01-migration-process.png)
 
 ## How was the devnet set up?
 
@@ -58,13 +58,13 @@ The chain inherited mainnet history through block 24,350,000. Its state was late
 
 After the anchor, we had a heavy I/O window of 50,400 blocks. This is what the nodes importing the snapshot had to replay. Consensus genesis followed, with two distinct windows that nodes needed to process while maintaining both trees. First came normal load targeting average mainnet operation, followed by a XEN-style load that stressed the state tree. This is a known stress case on mainnet for state access.
 
-![Chain eras and measured workload intensity](figures/02-workload-summary.png)
+![Chain eras and measured workload intensity](https://raw.githubusercontent.com/CPerezz/pbt-devnet-1-data/main/report/figures/02-workload-summary.png)
 
 ## PBT conversion time depends on the anchor and replay workload
 
 The PBT conversion has two main parts. First, the node builds the new tree from the anchor and verifies it is correct. This can be done by self-conversion or snapshot import. We call this the **build** phase. Second, the node applies block access lists (BALs) to the new tree until it reaches the chain head. We call this the **replay** phase. The following plot shows build and replay time for each run.
 
-![Build and replay times for PBT conversion runs](figures/03-conversion-times.png)
+![Build and replay times for PBT conversion runs](https://raw.githubusercontent.com/CPerezz/pbt-devnet-1-data/main/report/figures/03-conversion-times.png)
 
 Self-conversion performed much better than initially expected. In Geth and Besu, self-conversion took less time in total than the import route. Replay explains much of this variation. Geth-1 imported at the anchor block and spent 3.80 hours replaying the storage-heavy synthetic range. Geth-3 started much later, at block 24,503,830, and caught up in about three minutes despite slightly longer build work. Besu showed the same broad pattern, while Nethermind did not. Anchor age and the intervening workload can therefore matter more than build speed alone.
 
@@ -76,19 +76,19 @@ Another important question is whether the chain can keep producing blocks and no
 
 The plot below shows the median and 95th percentile for blocks using at least 50 Mgas.
 
-![Successful payload processing by node, conversion route and workload](figures/04-validation-times.png)
+![Successful payload processing by node, conversion route and workload](https://raw.githubusercontent.com/CPerezz/pbt-devnet-1-data/main/report/figures/04-validation-times.png)
 
 The chain kept producing blocks and nodes kept validating them while building PBT and maintaining both trees, including under the heavier XEN load. Across all plotted nodes and phases, both median and p95 processing times remained below one second.
 
 Under the average mainnet load, dual-tree processing was generally comparable to—and often faster than—the conversion phase. XEN increased processing times on every node relative to the average-load dual-tree period, but p95 remained below 600 ms. Because builds, workloads and conversion routes differed, these trends do not isolate the overhead of maintaining two trees.
 
-Detailed results are available in the [supporting table](README.md#payload-processing-results).
+Detailed results are available in the [supporting table](https://github.com/CPerezz/pbt-devnet-1-data/blob/main/report/README.md#payload-processing-results).
 
 ## CPU and memory use
 
 How about resources? The following plot shows CPU and memory use across the migration and activation. CPU is measured in core equivalents, while memory is the total counted against the container limit.
 
-![Execution CPU and memory with phase boundaries and incidents](figures/05-resources.png)
+![Execution CPU and memory with phase boundaries and incidents](https://raw.githubusercontent.com/CPerezz/pbt-devnet-1-data/main/report/figures/05-resources.png)
 
 CPU was not the main constraint during conversion and catch-up. Nodes used **2.05–3.85 cores on average** out of their eight-core allowance. Demand varied by phase and generally fell once conversion and replay completed.
 
@@ -100,7 +100,7 @@ The Geth traces change after activation. All three nodes suffered OOM kills unde
 
 Nodes need additional room for the new tree and any intermediate files. We take the last available data directory size before a run and compare it with the largest size observed during the migration. The plot below shows this baseline and increase, with conversion inputs on a separate axis.
 
-![Datadir baseline and additional peak space through PBT conversion](figures/06-disk-space.png)
+![Datadir baseline and additional peak space through PBT conversion](https://raw.githubusercontent.com/CPerezz/pbt-devnet-1-data/main/report/figures/06-disk-space.png)
 
 The datadir grew by **196–684 GiB** across the main runs. Snapshot imports also used about **163 GiB** of separate input storage. The main takeaway is that operators need several hundred GiB of headroom beyond the existing datadir for the migration.
 
@@ -120,4 +120,4 @@ All nine nodes returned `VALID` for the first PBT payload at 09:00 UTC on 29 Oct
 
 ## Reproducing the analysis
 
-The chain ended at block 24,558,379 on 30 October at 14:11:48 UTC, with telemetry continuing later. The analysis follows a connected execution chain and takes the first successful response per node and block hash. The [code and methodology](README.md) document selection, coverage and phase boundaries. The code regenerates all six figures and comparison tables from the archive.
+The chain ended at block 24,558,379 on 30 October at 14:11:48 UTC, with telemetry continuing later. The analysis follows a connected execution chain and takes the first successful response per node and block hash. The [code and methodology](https://github.com/CPerezz/pbt-devnet-1-data/blob/main/report/README.md) document selection, coverage and phase boundaries. The code regenerates all six figures and comparison tables from the archive.
