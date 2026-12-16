@@ -44,7 +44,7 @@ timestamp in this repository is UTC.
 - Every node runs Lighthouse as its consensus client. All nine hosts are identical DigitalOcean droplets: 16 vCPU
   (Xeon Gold 6548N), 125.8 GiB RAM and a 2.31 TiB ext4 disk. The only hardware difference is the EL container's memory cap.
 - **Chain composition.** Mainnet history runs up to block 24,350,000. After that come the devnet's own blocks:
-  - a synthetic state bloat up to ~24,452,000;
+  - a synthetic state bloat up to ~24,452,000, created for earlier Glamsterdam benchmarking rather than specifically for this rehearsal;
   - the snapshot anchor **N = 24,453,558**: 355.19 M accounts, 1.82 B storage slots, 3.55 B PBT leaves;
   - a synthetic window N+1 → 24,503,958: 50.4 k blocks of ~100 Mgas and ~5.5 k storage writes each;
   - the live chain from 24,503,959 (CL genesis 2026-10-22 09:00 UTC, 12 s slots);
